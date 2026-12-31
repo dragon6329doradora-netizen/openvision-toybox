@@ -44,6 +44,20 @@ jobs:
           key: spm-${{ hashFiles('project.yml') }}
           restore-keys: spm-
 
+      - name: Download packages
+        run: |
+          # Submodule downloads fail now and then; try again instead of failing the build.
+          for n in 1 2 3 4 5; do
+            xcodebuild -resolvePackageDependencies -project OpenVision.xcodeproj -scheme OpenVision \
+              -clonedSourcePackagesDirPath .spm -derivedDataPath DerivedData \
+              -skipPackagePluginValidation -skipMacroValidation 2>&1 | tee resolve.log | tail -25
+            [ "${PIPESTATUS[0]}" = 0 ] && exit 0
+            grep -iE 'fatal|error' resolve.log | head -20
+            for d in .spm/checkouts/*/; do git -C "$d" submodule update --init --recursive 2>&1 | tail -5; done
+            sleep 20
+          done
+          exit 1
+
       - name: Build
         run: |
           set -o pipefail
