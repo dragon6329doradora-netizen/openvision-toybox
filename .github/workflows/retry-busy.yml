@@ -20,6 +20,10 @@ jobs:
       RUN: ${{ github.event.workflow_run.id }}
     steps:
       - run: |
+          # Never bring back an older version: it would push the newest build out of the queue.
+          if [ "$(gh api "repos/$GH_REPO/commits/main" -q .sha)" != "${{ github.event.workflow_run.head_sha }}" ]; then
+            echo "A newer version is already on main."; exit 0
+          fi
           started=$(gh api "repos/$GH_REPO/actions/runs/$RUN/jobs" -q '[.jobs[] | select((.steps | length) > 0)] | length')
           if [ "$started" = 0 ] && [ "$(gh api "repos/$GH_REPO/actions/runs/$RUN/jobs" -q '.total_count')" != 0 ]; then
             gh run rerun "$RUN"

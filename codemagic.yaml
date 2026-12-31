@@ -1,9 +1,9 @@
-# Same build as .github/workflows/build-ipa.yml, on Codemagic's Macs (500 free minutes a month).
+# Same build as .github/workflows/build-ipa.yml, on Codemagic's Macs.
 workflows:
   iphone-app:
     name: iPhone app
     instance_type: mac_mini_m2
-    max_build_duration: 90
+    max_build_duration: 60
     environment:
       xcode: 27.2
     triggering:
