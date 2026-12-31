@@ -58,6 +58,17 @@ jobs:
           done
           exit 1
 
+      - name: Work around a compiler bug in Xcode 26
+        run: |
+          # Xcode 26's compiler gives up on ChatSession.swift in Swift 6 mode ("Please file a bug").
+          # Swift 5 mode builds the same code without that check. Not needed on Xcode 27.
+          f=.spm/checkouts/mlx-swift-lm/Package.swift
+          chmod u+w "$f"
+          grep -q 'swiftLanguageModes = ' "$f" || printf '\npackage.swiftLanguageModes = [.v5]\n' >> "$f"
+          tail -2 "$f"
+          # Report every error in one run instead of stopping at the first.
+          defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
+
       - name: Build
         run: |
           set -o pipefail
@@ -65,7 +76,7 @@ jobs:
             -project OpenVision.xcodeproj -scheme OpenVision -configuration Release \
             -destination 'generic/platform=iOS' \
             -clonedSourcePackagesDirPath .spm -derivedDataPath DerivedData \
-            -skipPackagePluginValidation -skipMacroValidation \
+            -skipPackagePluginValidation -skipMacroValidation -disableAutomaticPackageResolution \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM= \
           | tee build.log | xcbeautify --renderer github-actions
 
@@ -84,4 +95,4 @@ jobs:
 
       - name: Errors
         if: failure()
-        run: grep -E 'error:' build.log | sort -u | head -60 || true
+        run: grep -E 'error:' build.log | sort -u | head -90; tail -30 build.log || true
