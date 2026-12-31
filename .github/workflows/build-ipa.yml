@@ -64,8 +64,8 @@ jobs:
           # Swift 5 mode builds the same code without that check. Not needed on Xcode 27.
           f=.spm/checkouts/mlx-swift-lm/Package.swift
           chmod u+w "$f"
-          grep -q 'swiftLanguageModes = ' "$f" || printf '\npackage.swiftLanguageModes = [.v5]\n' >> "$f"
-          tail -2 "$f"
+          grep -q 'swiftLanguageModes = ' "$f" || cat scripts/xcode26-package-patch.swift >> "$f"
+          tail -14 "$f"
           # Report every error in one run instead of stopping at the first.
           defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
 
