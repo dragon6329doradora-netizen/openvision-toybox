@@ -1,0 +1,57 @@
+# Same build as .github/workflows/build-ipa.yml, on Codemagic's Macs (500 free minutes a month).
+workflows:
+  iphone-app:
+    name: iPhone app
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      xcode: 27.2
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+      cancel_previous_builds: true
+    cache:
+      cache_paths:
+        - $CM_BUILD_DIR/.spm
+    scripts:
+      - name: Prepare project
+        script: |
+          set -e
+          cp Config.xcconfig.toybox Config.xcconfig
+          cp OpenVision/Config/Config.swift.example OpenVision/Config/Config.swift
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+          xcrun --find metal || xcodebuild -downloadComponent MetalToolchain
+      - name: Test Japanese commands
+        script: |
+          set -e
+          mkdir -p /tmp/ja && cp scripts/japanese-voice-test.swift /tmp/ja/main.swift
+          xcrun --sdk macosx swiftc OpenVision/Utilities/Helpers/JapaneseVoice.swift /tmp/ja/main.swift -o /tmp/ja/test
+          /tmp/ja/test
+      - name: Build
+        script: |
+          set -o pipefail
+          if ! xcodebuild build \
+            -project OpenVision.xcodeproj -scheme OpenVision -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -clonedSourcePackagesDirPath .spm -derivedDataPath DerivedData \
+            -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM= \
+            > build.log 2>&1; then
+            grep -E 'error:' build.log | sort -u | head -60
+            echo '----'; tail -40 build.log
+            exit 1
+          fi
+      - name: Package
+        script: |
+          set -e
+          mkdir -p Payload dist
+          cp -R DerivedData/Build/Products/Release-iphoneos/OpenVision.app Payload/
+          test -f Payload/OpenVision.app/OpenVision
+          zip -qry dist/OpenVision-TOYBOX.ipa Payload
+    artifacts:
+      - dist/OpenVision-TOYBOX.ipa
+      - build.log
