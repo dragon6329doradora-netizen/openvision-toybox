@@ -13,18 +13,19 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
-
 jobs:
   ipa:
-    runs-on: xcode-27
+    runs-on: macos-26-intel   # the Apple silicon Macs are full; Intel ones are a separate pool
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
 
       - name: Prepare project
         run: |
+          ls -d /Applications/Xcode*.app
+          # Newest installed Xcode (Meta's SDK needs 26.4 or later).
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | sort -V | tail -1)/Contents/Developer"
+          xcodebuild -version
           cp Config.xcconfig.toybox Config.xcconfig
           cp OpenVision/Config/Config.swift.example OpenVision/Config/Config.swift
           brew install xcodegen
