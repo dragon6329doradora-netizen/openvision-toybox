@@ -1,0 +1,72 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md"]
+
+concurrency:
+  group: ipa
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+
+jobs:
+  ipa:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Prepare project
+        run: |
+          cp Config.xcconfig.toybox Config.xcconfig
+          cp OpenVision/Config/Config.swift.example OpenVision/Config/Config.swift
+          brew install xcodegen
+          xcodegen generate
+          xcrun --find metal || xcodebuild -downloadComponent MetalToolchain
+
+      - name: Test Japanese commands
+        run: |
+          mkdir -p /tmp/ja && cp scripts/japanese-voice-test.swift /tmp/ja/main.swift
+          xcrun --sdk macosx swiftc OpenVision/Utilities/Helpers/JapaneseVoice.swift /tmp/ja/main.swift -o /tmp/ja/test
+          /tmp/ja/test
+
+      - uses: actions/cache@v6
+        with:
+          path: .spm
+          key: spm-${{ hashFiles('project.yml') }}
+          restore-keys: spm-
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project OpenVision.xcodeproj -scheme OpenVision -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -clonedSourcePackagesDirPath .spm -derivedDataPath DerivedData \
+            -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM= \
+          | tee build.log | xcbeautify --renderer github-actions
+
+      - name: Package
+        run: |
+          mkdir -p Payload dist
+          cp -R DerivedData/Build/Products/Release-iphoneos/OpenVision.app Payload/
+          test -f Payload/OpenVision.app/OpenVision
+          zip -qry dist/OpenVision-TOYBOX.ipa Payload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: OpenVision-TOYBOX
+          path: dist/OpenVision-TOYBOX.ipa
+          if-no-files-found: error
+
+      - name: Errors
+        if: failure()
+        run: grep -E 'error:' build.log | sort -u | head -60 || true

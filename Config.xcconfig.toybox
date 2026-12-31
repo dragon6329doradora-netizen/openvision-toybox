@@ -1,0 +1,7 @@
+// Used by the IPA build. No secrets: signing happens on the PC, and Meta's Developer Mode
+// needs no app ID (0 = skip attestation).
+DEVELOPMENT_TEAM =
+PRODUCT_BUNDLE_IDENTIFIER = com.toybox.openvision
+META_APP_ID = 0
+CLIENT_TOKEN = AR|0|developer-mode
+APP_LINK_URL_SCHEME = openvision
