@@ -1,0 +1,36 @@
+# Prints what is inside the latest built IPA, to check it without a Mac or an iPhone.
+name: Inspect IPA
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/inspect-ipa.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          id=$(gh run list -w "Build IPA" -s success -L 1 --json databaseId -q '.[0].databaseId')
+          echo "run $id"; gh run download "$id" -D dl
+          f=$(find dl -name '*.ipa'); ls -l "$f"; sha256sum "$f"
+          unzip -q "$f" -d x; a=x/Payload/OpenVision.app; du -sh $a; ls $a; ls $a/Frameworks || true
+          file $a/OpenVision; ls -R $a/Metadata.appintents || true
+          python3 - <<'PY'
+          import plistlib, re
+          a='x/Payload/OpenVision.app/'
+          p=plistlib.load(open(a+'Info.plist','rb'))
+          for k,v in p.items():
+              if k.startswith(('CFBundle','MinimumOS','MWDAT','NS','UIBackground','UISupportedExternal','DTXcode','LS')): print(k,'=',str(v)[:200])
+          b=open(a+'OpenVision','rb').read()
+          for w in ['録音を終了','写真を保存しました。','メガネのボタンで操作','AIの声の大きさ','音声ファイルも残す','ja-JP']: print(w, w.encode() in b or w.encode('utf-16-le') in b)
+          try:
+              t=open(a+'Metadata.appintents/extract.actionsdata',encoding='utf-8').read()
+              print(sorted(set(re.findall(r'"(?:identifier|key)"\s*:\s*"([^"]+)"',t)))[:30])
+          except Exception as e: print('no app intents metadata', e)
+          PY
