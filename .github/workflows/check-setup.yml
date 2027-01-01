@@ -29,6 +29,9 @@ jobs:
           import MWDATCore
           @main struct T: App {
               init() {
+                  let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrAccount as String: "t", kSecValueData as String: Data([1])]
+                  SecItemDelete(q as CFDictionary)
+                  print("RESULT keychain =", SecItemAdd(q as CFDictionary, nil))
                   print("RESULT MWDAT =", Bundle.main.infoDictionary?["MWDAT"] ?? "none")
                   do { try Wearables.configure(); print("RESULT configure OK") }
                   catch { print("RESULT configure FAILED:", String(reflecting: error), (error as NSError).code, error.localizedDescription) }
@@ -44,6 +47,14 @@ jobs:
               }
           }
           S
+          cat > T.entitlements <<'P'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>application-identifier</key><string>ABCDE12345.com.toybox.openvision</string>
+          <key>keychain-access-groups</key><array><string>ABCDE12345.com.toybox.openvision</string></array>
+          </dict></plist>
+          P
           cat > project.yml <<'Y'
           name: T
           options: { deploymentTarget: { iOS: "18.0" } }
@@ -55,14 +66,14 @@ jobs:
               type: application
               platform: iOS
               sources: [S]
-              settings: { base: { INFOPLIST_FILE: Info.plist, SWIFT_VERSION: "5.9", MARKETING_VERSION: "1", CURRENT_PROJECT_VERSION: "1" } }
+              settings: { base: { INFOPLIST_FILE: Info.plist, CODE_SIGN_ENTITLEMENTS: T.entitlements, SWIFT_VERSION: "5.9", MARKETING_VERSION: "1", CURRENT_PROJECT_VERSION: "1" } }
               dependencies: [{ package: dat, product: MWDATCore }]
           Y
           xcodegen generate
           arch=$(uname -m)
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for r,v in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in v if 'iPhone' in d['name']][-1])")
           xcrun simctl list devices available | grep "$id"
-          xcodebuild build -project T.xcodeproj -scheme T -configuration Debug -destination "id=$id" -derivedDataPath D CODE_SIGNING_ALLOWED=NO ARCHS=$arch ONLY_ACTIVE_ARCH=YES > b.log 2>&1 || { grep -E "error|ld:" b.log | sort -u | head -20; tail -15 b.log; exit 1; }
+          xcodebuild build -project T.xcodeproj -scheme T -configuration Debug -destination "id=$id" -derivedDataPath D CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual AD_HOC_CODE_SIGNING_ALLOWED=YES ARCHS=$arch ONLY_ACTIVE_ARCH=YES > b.log 2>&1 || { grep -E "error|ld:" b.log | sort -u | head -20; tail -15 b.log; exit 1; }
           xcrun simctl boot "$id" || true; xcrun simctl bootstatus "$id"
           app=D/Build/Products/Debug-iphonesimulator/T.app
           try() {  # name, TeamID, ClientToken, MetaAppID, sign
@@ -76,16 +87,14 @@ jobs:
             xcrun simctl install "$id" T.app
             for n in 1 2 3; do
               perl -e 'alarm 120; exec @ARGV' xcrun simctl launch --console-pty "$id" com.toybox.openvision > out.log 2>&1 || true
-              grep -q "RESULT configure" out.log && break
+              grep -q "RESULT screen" out.log && break
             done
-            echo "### $1: $(grep 'RESULT configure' out.log)"
+            echo "### $1: $(grep -E 'RESULT (keychain|configure|screen)' out.log | tr '\n' ' ')"
           }
           t='AR|0|developer-mode'
           try "warm-up" "" "$t" 0 no
           try "now" "" "$t" 0 no
-          try "now, signed" "" "$t" 0 sign
           try "team" ABCDE12345 "$t" 0 no
-          try "team, signed" ABCDE12345 "$t" 0 sign
           try "team, empty token" ABCDE12345 "" 0 no
-          try "team, empty token, empty app id" ABCDE12345 "" "" no
-          try "no team, empty token, empty app id" "" "" "" no
+          try "no team, empty token" "" "" 0 no
+          xcrun simctl spawn "$id" log show --last 3m --style compact --predicate 'process == "T"' 2>/dev/null | grep -iE "mwdat|wearab|keychain|config" | tail -25 || true
