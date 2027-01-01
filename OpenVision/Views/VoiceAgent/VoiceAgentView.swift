@@ -44,6 +44,10 @@ struct VoiceAgentView: View {
             VStack(spacing: 0) {
                 topBar
                     .padding(.top, 8)
+                Text("v\(Config.appVersion)")
+                    .font(.caption2)
+                    .foregroundColor(Theme.textSecondary)
+                    .padding(.top, 4)
                 // Document-focus pill: visible whenever a document is "open" so the mode is never
                 // silently steering answers. Tap to release focus.
                 if let doc = documentFocus.activeDocument {

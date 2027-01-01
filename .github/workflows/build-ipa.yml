@@ -20,6 +20,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Version
+        run: |
+          v=$(sed -n 's/.*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)
+          note=$(grep -o 'ReleaseNote(version: "[^"]*"' OpenVision/Views/Components/ReleaseNotes.swift | head -1 | cut -d'"' -f2)
+          [ "$v" = "$note" ] || { echo "::error::project.yml is $v but the newest release note is $note"; exit 1; }
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+
       - name: Prepare project
         run: |
           ls -d /Applications/Xcode*.app
@@ -85,12 +92,12 @@ jobs:
           mkdir -p Payload dist
           cp -R DerivedData/Build/Products/Release-iphoneos/OpenVision.app Payload/
           test -f Payload/OpenVision.app/OpenVision
-          zip -qry dist/OpenVision-TOYBOX.ipa Payload
+          zip -qry "dist/OpenVision-TOYBOX-$VERSION.ipa" Payload
 
       - uses: actions/upload-artifact@v7
         with:
-          name: OpenVision-TOYBOX
-          path: dist/OpenVision-TOYBOX.ipa
+          name: OpenVision-TOYBOX-${{ env.VERSION }}
+          path: dist/*.ipa
           if-no-files-found: error
 
       - name: Errors

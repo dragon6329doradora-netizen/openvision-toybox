@@ -142,11 +142,13 @@ struct SettingsView: View {
 
                 // About Section
                 Section {
-                    HStack {
-                        Label("Version", systemImage: "info.circle")
-                        Spacer()
-                        Text("\(Config.appVersion) (\(Config.buildNumber))")
-                            .foregroundColor(.secondary)
+                    NavigationLink { ReleaseNotesView().navigationTitle("バージョン") } label: {
+                        HStack {
+                            Label("バージョンと変わった点", systemImage: "info.circle")
+                            Spacer()
+                            Text("\(Config.appVersion) (\(Config.buildNumber))")
+                                .foregroundColor(.secondary)
+                        }
                     }
 
                     Link(destination: URL(string: "https://github.com/rayl15/OpenVision")!) {

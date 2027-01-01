@@ -74,6 +74,7 @@ struct MainTabView: View {
                 .tag(Tab.settings)
         }
         .tint(Theme.accent)
+        .modifier(ReleaseNotesOnUpdate())
         .onReceive(QuickActions.shared.$pending) { if $0 != nil { selectedTab = .voice } }
         .onAppear {
             // Customize tab bar appearance for dark mode
