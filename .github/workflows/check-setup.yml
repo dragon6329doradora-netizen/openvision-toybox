@@ -93,8 +93,15 @@ jobs:
           }
           t='AR|0|developer-mode'
           try "warm-up" "" "$t" 0 no
-          try "now" "" "$t" 0 no
-          try "team" ABCDE12345 "$t" 0 no
-          try "team, empty token" ABCDE12345 "" 0 no
-          try "no team, empty token" "" "" 0 no
-          xcrun simctl spawn "$id" log show --last 3m --style compact --predicate 'process == "T"' 2>/dev/null | grep -iE "mwdat|wearab|keychain|config" | tail -25 || true
+          try "now" "" "$t" 0 no; cat out.log
+          try "team" ABCDE12345 "$t" 0 no; tail -5 out.log
+          try "team, empty token" ABCDE12345 "" 0 no; tail -5 out.log
+          sleep 15
+          f=$(ls -t ~/Library/Logs/DiagnosticReports/T-*.ips 2>/dev/null | head -1); echo "crash file: $f"
+          [ -n "$f" ] && python3 - "$f" <<'P' || true
+          import json,sys
+          d=json.loads(open(sys.argv[1]).read().split('\n',1)[1])
+          print(d.get('exception'),d.get('termination'),d.get('asi'))
+          im=d['usedImages']; t=d['threads'][d.get('faultingThread',0)]
+          for x in t['frames'][:30]: print(im[x['imageIndex']].get('name'), x.get('symbol'), x.get('sourceFile'), x.get('sourceLine'))
+          P
