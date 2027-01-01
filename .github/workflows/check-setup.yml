@@ -1,0 +1,73 @@
+# Starts a tiny app with our MWDAT settings in the simulator, to see whether Meta's SDK
+# accepts them (Developer Mode, no Apple team ID) without a full 35-minute build.
+name: Check glasses setup
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/check-setup.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26-intel, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | sort -V | tail -1)/Contents/Developer"
+          xcodebuild -version; brew install -q xcodegen
+          mkdir -p /tmp/t/S && cd /tmp/t
+          cp "$GITHUB_WORKSPACE/Config.xcconfig.toybox" Config.xcconfig
+          cp "$GITHUB_WORKSPACE/OpenVision/Resources/Info.plist" Info.plist
+          cat > S/App.swift <<'S'
+          import SwiftUI
+          import MWDATCore
+          @main struct T: App {
+              init() {
+                  print("RESULT MWDAT =", Bundle.main.infoDictionary?["MWDAT"] ?? "none")
+                  do { try Wearables.configure(); print("RESULT configure OK") }
+                  catch { print("RESULT configure FAILED:", error) }
+              }
+              var body: some Scene {
+                  WindowGroup {
+                      Text("ok").task {
+                          print("RESULT screen shown, scenes =", UIApplication.shared.connectedScenes.count)
+                          print("RESULT registration =", Wearables.shared.registrationState)
+                          fflush(stdout)
+                          try? await Task.sleep(for: .seconds(8)); exit(0)
+                      }
+                  }
+              }
+          }
+          S
+          cat > project.yml <<'Y'
+          name: T
+          options: { deploymentTarget: { iOS: "18.0" } }
+          configFiles: { Debug: Config.xcconfig, Release: Config.xcconfig }
+          packages:
+            dat: { url: https://github.com/facebook/meta-wearables-dat-ios, exactVersion: 1.2.0 }
+          targets:
+            T:
+              type: application
+              platform: iOS
+              sources: [S]
+              settings: { base: { INFOPLIST_FILE: Info.plist, SWIFT_VERSION: "5.9", MARKETING_VERSION: "1", CURRENT_PROJECT_VERSION: "1" } }
+              dependencies: [{ package: dat, product: MWDATCore }]
+          Y
+          xcodegen generate
+          arch=$(uname -m)
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for r,v in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in v if 'iPhone' in d['name']][-1])")
+          xcrun simctl list devices available | grep "$id"
+          xcodebuild build -project T.xcodeproj -scheme T -configuration Debug -destination "id=$id" -derivedDataPath D CODE_SIGNING_ALLOWED=NO ARCHS=$arch ONLY_ACTIVE_ARCH=YES > b.log 2>&1 || { grep -E "error|ld:" b.log | sort -u | head -20; tail -15 b.log; exit 1; }
+          xcrun simctl boot "$id" || true; xcrun simctl bootstatus "$id"
+          xcrun simctl install "$id" D/Build/Products/Debug-iphonesimulator/T.app
+          for n in 1 2 3; do
+            perl -e 'alarm 90; exec @ARGV' xcrun simctl launch --console-pty "$id" com.toybox.openvision 2>&1 | tee out.log || true
+            grep -q "RESULT screen" out.log && break
+          done
+          grep RESULT out.log
