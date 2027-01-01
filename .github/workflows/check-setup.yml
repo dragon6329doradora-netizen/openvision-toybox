@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26-intel, macos-26]
+        os: [macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -31,13 +31,12 @@ jobs:
               init() {
                   print("RESULT MWDAT =", Bundle.main.infoDictionary?["MWDAT"] ?? "none")
                   do { try Wearables.configure(); print("RESULT configure OK") }
-                  catch { print("RESULT configure FAILED:", error) }
+                  catch { print("RESULT configure FAILED:", String(reflecting: error), (error as NSError).code, error.localizedDescription) }
               }
               var body: some Scene {
                   WindowGroup {
                       Text("ok").task {
                           print("RESULT screen shown, scenes =", UIApplication.shared.connectedScenes.count)
-                          print("RESULT registration =", Wearables.shared.registrationState)
                           fflush(stdout)
                           try? await Task.sleep(for: .seconds(8)); exit(0)
                       }
@@ -65,9 +64,28 @@ jobs:
           xcrun simctl list devices available | grep "$id"
           xcodebuild build -project T.xcodeproj -scheme T -configuration Debug -destination "id=$id" -derivedDataPath D CODE_SIGNING_ALLOWED=NO ARCHS=$arch ONLY_ACTIVE_ARCH=YES > b.log 2>&1 || { grep -E "error|ld:" b.log | sort -u | head -20; tail -15 b.log; exit 1; }
           xcrun simctl boot "$id" || true; xcrun simctl bootstatus "$id"
-          xcrun simctl install "$id" D/Build/Products/Debug-iphonesimulator/T.app
-          for n in 1 2 3; do
-            perl -e 'alarm 90; exec @ARGV' xcrun simctl launch --console-pty "$id" com.toybox.openvision 2>&1 | tee out.log || true
-            grep -q "RESULT screen" out.log && break
-          done
-          grep RESULT out.log
+          app=D/Build/Products/Debug-iphonesimulator/T.app
+          try() {  # name, TeamID, ClientToken, MetaAppID, sign
+            rm -rf V; cp -R $app V; p=V/Info.plist
+            plutil -replace MWDAT.TeamID -string "$2" $p
+            plutil -replace MWDAT.ClientToken -string "$3" $p
+            plutil -replace MWDAT.MetaAppID -string "$4" $p
+            [ "$5" = sign ] && codesign -f -s - V
+            rm -rf T.app; mv V T.app
+            xcrun simctl uninstall "$id" com.toybox.openvision || true
+            xcrun simctl install "$id" T.app
+            for n in 1 2 3; do
+              perl -e 'alarm 120; exec @ARGV' xcrun simctl launch --console-pty "$id" com.toybox.openvision > out.log 2>&1 || true
+              grep -q "RESULT configure" out.log && break
+            done
+            echo "### $1: $(grep 'RESULT configure' out.log)"
+          }
+          t='AR|0|developer-mode'
+          try "warm-up" "" "$t" 0 no
+          try "now" "" "$t" 0 no
+          try "now, signed" "" "$t" 0 sign
+          try "team" ABCDE12345 "$t" 0 no
+          try "team, signed" ABCDE12345 "$t" 0 sign
+          try "team, empty token" ABCDE12345 "" 0 no
+          try "team, empty token, empty app id" ABCDE12345 "" "" no
+          try "no team, empty token, empty app id" "" "" "" no
