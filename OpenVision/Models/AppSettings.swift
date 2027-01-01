@@ -265,8 +265,8 @@ struct AppSettings: Codable, Equatable {
 
     // MARK: - Voice Settings
 
-    /// Wake word phrase (default: "Ok Vision")
-    var wakeWord: String = "Ok Vision"
+    /// The names the assistant answers to. Any number can be on at once.
+    var wakePhrases: [WakePhrase] = WakePhrase.defaults
 
     /// Whether wake word detection is enabled (OpenClaw mode only)
     var wakeWordEnabled: Bool = true
@@ -327,8 +327,16 @@ struct AppSettings: Codable, Equatable {
     /// Meta's SDK). Off by default: while on, the capture button doesn't take ordinary photos.
     var glassesButtonsEnabled: Bool = false
 
-    /// Double press of the glasses button: ask the AI about the photo, or only save it.
-    var photoButtonAsksAI: Bool = false
+    /// What each button does, by `GlassesButton` raw value. Missing = that button's default.
+    var buttonSettings: [String: ButtonSetting] = [:]
+
+    // MARK: - Fixed chat
+
+    /// History conversation that every exchange goes into. Empty = a new one after a quiet spell.
+    var pinnedConversationID: String = ""
+
+    /// Link to the Claude chat that conversations are copied over to. Empty = a new Claude chat.
+    var claudeChatURL: String = ""
 
     // MARK: - AI Customization
 
@@ -403,9 +411,24 @@ struct AppSettings: Codable, Equatable {
         localGemmaModelReady
     }
 
+    /// Wake phrases in use. Never empty, so the assistant can always be called.
+    var activeWakePhrases: [WakePhrase] {
+        let active = wakePhrases.filter { $0.enabled && JapaneseVoice.isUsableWakePhrase($0.text) }
+        return active.isEmpty ? [WakePhrase.defaults[0]] : active
+    }
+
+    /// The first wake phrase, for on-screen hints.
+    var wakeWord: String { activeWakePhrases[0].text }
+
+    func buttonSetting(_ button: GlassesButton) -> ButtonSetting {
+        buttonSettings[button.rawValue] ?? button.defaultSetting
+    }
+
     /// Whether the currently selected backend is configured
-    var isCurrentBackendConfigured: Bool {
-        switch aiBackend {
+    var isCurrentBackendConfigured: Bool { isConfigured(aiBackend) }
+
+    func isConfigured(_ backend: AIBackendType) -> Bool {
+        switch backend {
         case .openClaw: return isOpenClawConfigured
         case .geminiLive: return isGeminiConfigured
         case .openAI: return isOpenAIConfigured

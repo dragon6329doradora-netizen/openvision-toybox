@@ -44,8 +44,25 @@ final class VoiceCommandService: ObservableObject {
 
     // MARK: - Configuration
 
-    var wakeWord: String {
-        SettingsManager.shared.settings.wakeWord
+    /// Names to answer to, kept in step with the settings by `refreshWakePhrases`.
+    private var activeWakePhrases: [WakePhrase] = []
+
+    /// The name the user said last, with the AI that goes with it.
+    private(set) var spokenWakePhrase: WakePhrase?
+
+    /// English mishearings of "Ok Vision", only while that name is in use.
+    private var visionVariations: [String] = []
+
+    func refreshWakePhrases() {
+        let active = SettingsManager.shared.settings.activeWakePhrases
+        guard active != activeWakePhrases else { return }
+        activeWakePhrases = active
+        JapaneseVoice.wakePhrases = active.map(\.text)
+        let usesVision = active.contains { JapaneseVoice.isVision($0.text) }
+        visionVariations = usesVision ? [
+            "ok vision", "okay vision", "o.k. vision", "o k vision", "hey vision", "hi vision",
+            "a vision", "heavy vision", "have vision", "obey vision", "oak vision",
+        ] : []
     }
 
     var isWakeWordEnabled: Bool {
@@ -311,7 +328,8 @@ final class VoiceCommandService: ObservableObject {
         request.shouldReportPartialResults = true
         request.taskHint = .search
         var phrases = ["OKビジョン", "オッケービジョン", "Ok Vision", "ビジョン", "写真を撮って", "録音開始", "録音終了", "ストップ"]
-        if !wakeWord.isEmpty { phrases.insert(wakeWord, at: 0) }
+        refreshWakePhrases()
+        phrases.insert(contentsOf: activeWakePhrases.map(\.text), at: 0)
         request.contextualStrings = phrases
     }
 
@@ -558,7 +576,7 @@ final class VoiceCommandService: ObservableObject {
         case .listening, .conversationMode:
             // Strip wake word from transcription (like xmeta does)
             var command = transcription
-            for ww in [wakeWord.lowercased(), "ok vision", "okay vision", "hey vision", "hi vision"] {
+            for ww in visionVariations.prefix(6) {
                 if let range = command.lowercased().range(of: ww) {
                     command = String(command[range.upperBound...]).trimmingCharacters(in: .whitespaces)
                     break
@@ -669,13 +687,7 @@ final class VoiceCommandService: ObservableObject {
         if let r = JapaneseVoice.wakeRange(in: text),
            text.distance(from: text.startIndex, to: r.lowerBound) <= 6 { return true }
         let lower = text.lowercased()
-        let variations = [
-            wakeWord.lowercased(),
-            "ok vision", "okay vision", "o.k. vision", "o k vision",
-            "hey vision", "hi vision",
-            "a vision", "heavy vision", "have vision", "obey vision", "oak vision"
-        ]
-        for v in variations {
+        for v in visionVariations {
             if let r = lower.range(of: v) {
                 // Characters of speech before the wake word. A little leeway ("uh, ok vision")
                 // is fine; a whole sentence in front of it means it's echo, not a barge-in.
@@ -690,28 +702,13 @@ final class VoiceCommandService: ObservableObject {
         guard bypassCooldown || !wakeWordCooldownActive else { return false }
 
         let lowercased = text.lowercased()
-        let wakeWordLower = wakeWord.lowercased()
-
-        // Check for exact match or common variations/misrecognitions
-        let variations = [
-            wakeWordLower,
-            // OK Vision variants (most reliable)
-            "ok vision",
-            "okay vision",
-            "o.k. vision",
-            "o k vision",
-            // Ok Vision variants
-            "hey vision",
-            "hi vision",
-            // Common misrecognitions
-            "a vision",
-            "heavy vision",
-            "have vision",
-            "obey vision",
-            "oak vision"
-        ]
-
-        let detected = JapaneseVoice.wakeRange(in: text) != nil || variations.contains { lowercased.contains($0) }
+        refreshWakePhrases()
+        let match = JapaneseVoice.wakeMatch(in: text)
+        let detected = match != nil || visionVariations.contains { lowercased.contains($0) }
+        if detected {
+            spokenWakePhrase = match.flatMap { activeWakePhrases.indices.contains($0.index) ? activeWakePhrases[$0.index] : nil }
+                ?? activeWakePhrases.first { JapaneseVoice.isVision($0.text) }
+        }
         if detected {
             print("[VoiceCommand] Detected wake word in: '\(text)'")
         }
@@ -722,16 +719,7 @@ final class VoiceCommandService: ObservableObject {
     private func extractCommandAfterWakeWord(_ text: String) -> String {
         if let rest = JapaneseVoice.afterWakeWord(text) { return rest }
         let lowercased = text.lowercased()
-        let wakeWordLower = wakeWord.lowercased()
-
-        let variations = [
-            wakeWordLower,
-            "ok vision", "okay vision", "o.k. vision", "o k vision",
-            "hey vision", "hi vision",
-            "a vision", "heavy vision", "have vision", "obey vision", "oak vision"
-        ]
-
-        for variation in variations {
+        for variation in visionVariations {
             if let range = lowercased.range(of: variation) {
                 let afterWakeWord = String(text[range.upperBound...])
                     .trimmingCharacters(in: .whitespaces)
@@ -771,9 +759,8 @@ final class VoiceCommandService: ObservableObject {
     private func handleCommandComplete(_ text: String) {
         // Remove wake word from beginning
         var command = text
-        let wakeWordLower = wakeWord.lowercased()
 
-        for prefix in [wakeWordLower, "hey vision", "ok vision", "okay vision"] {
+        for prefix in visionVariations.prefix(6) {
             if command.lowercased().hasPrefix(prefix) {
                 command = String(command.dropFirst(prefix.count)).trimmingCharacters(in: .whitespaces)
                 break

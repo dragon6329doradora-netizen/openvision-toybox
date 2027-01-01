@@ -41,8 +41,37 @@ final class ConversationManager: ObservableObject {
 
     // MARK: - Conversation Management
 
-    /// Start a new conversation
+    // MARK: - Fixed chat
+
+    /// The conversation everything is added to, if the user fixed one.
+    var pinned: Conversation? {
+        let id = SettingsManager.shared.settings.pinnedConversationID
+        guard !id.isEmpty else { return nil }
+        return conversations.first { $0.id.uuidString == id }
+    }
+
+    func pin(_ conversation: Conversation?) {
+        SettingsManager.shared.settings.pinnedConversationID = conversation?.id.uuidString ?? ""
+        if let conversation { resumeConversation(conversation) }
+        contextSeededFrom = nil
+    }
+
+    private var contextSeededFrom: UUID?
+
+    /// Give the AI the last exchanges of the fixed chat once after launch or after fixing it. Not
+    /// every time: "新しい話題" clears what the AI remembers, and that has to last.
+    func resumePinnedContextOnce() {
+        guard let pinned, contextSeededFrom != pinned.id else { return }
+        contextSeededFrom = pinned.id
+        ConversationContext.shared.seed(from: pinned)
+    }
+
+    /// Start a new conversation. With a fixed chat, History stays in that chat.
     func startNewConversation() {
+        if let pinned {
+            currentConversation = pinned
+            return
+        }
         let conversation = Conversation()
         currentConversation = conversation
         conversations.insert(conversation, at: 0)
@@ -52,6 +81,10 @@ final class ConversationManager: ObservableObject {
 
     /// Get or create current conversation
     func getOrCreateCurrentConversation() -> Conversation {
+        if let pinned {
+            if currentConversation?.id != pinned.id { currentConversation = pinned }
+            return currentConversation ?? pinned
+        }
         // Check if current conversation is still active
         if let current = currentConversation {
             let timeSinceActivity = Date().timeIntervalSince(current.lastActivityAt)
@@ -69,6 +102,7 @@ final class ConversationManager: ObservableObject {
     /// message would append to it rather than start a new conversation. Model context (memory)
     /// follows this same boundary.
     var isCurrentConversationFresh: Bool {
+        if pinned != nil { return true }
         guard let current = currentConversation else { return false }
         return Date().timeIntervalSince(current.lastActivityAt) < inactivityTimeout
     }
@@ -112,6 +146,7 @@ final class ConversationManager: ObservableObject {
         if currentConversation?.id == conversation.id {
             currentConversation = nil
         }
+        if SettingsManager.shared.settings.pinnedConversationID == conversation.id.uuidString { pin(nil) }
 
         saveConversations()
         print("[ConversationManager] Deleted conversation: \(conversation.id)")
@@ -121,6 +156,7 @@ final class ConversationManager: ObservableObject {
     func deleteAllConversations() {
         conversations.removeAll()
         currentConversation = nil
+        pin(nil)
         saveConversations()
         print("[ConversationManager] Deleted all conversations")
     }
@@ -169,7 +205,13 @@ final class ConversationManager: ObservableObject {
     private func saveConversations() {
         // Trim to max conversations
         if conversations.count > maxConversations {
-            conversations = Array(conversations.prefix(maxConversations))
+            let keep = pinned?.id
+            var room = maxConversations - (keep == nil ? 0 : 1)
+            conversations = conversations.filter {
+                if $0.id == keep { return true }
+                room -= 1
+                return room >= 0
+            }
         }
 
         do {

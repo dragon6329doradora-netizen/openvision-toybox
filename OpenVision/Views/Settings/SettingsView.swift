@@ -14,6 +14,13 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("よく使う設定") {
+                    NavigationLink { ButtonSettingsView() } label: { Label("ボタンの割り当て", systemImage: "button.programmable") }
+                    NavigationLink { WakePhrasesView() } label: { Label("呼び方", systemImage: "person.wave.2") }
+                    NavigationLink { MicrophoneSettingsView() } label: { Label("マイク（メガネ・iPhone）", systemImage: "mic") }
+                    NavigationLink { ChatSettingsView() } label: { Label("チャットの固定・Claudeに送る", systemImage: "pin") }
+                }
+
                 // AI Backend Section
                 Section {
                     NavigationLink {

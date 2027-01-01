@@ -156,8 +156,8 @@ enum MeetingMicSource: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var displayName: String {
         switch self {
-        case .phone: return "Phone"
-        case .glasses: return "Glasses"
+        case .phone: return "iPhone"
+        case .glasses: return "メガネ"
         }
     }
 }

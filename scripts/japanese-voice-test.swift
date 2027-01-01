@@ -24,5 +24,19 @@ check(!J.isNewTopic("パスワードをリセットして"), "not topic")
 for t in ["はい", "はい、実行して", "オッケー", "許可します"] { check(J.isYes(t) == true, "yes \(t)") }
 for t in ["いいえ", "やめて", "はいじゃない", "いいえ、実行しないで", "よくない"] { check(J.isYes(t) == false, "no \(t)") }
 check(J.isYes("yes") == nil, "english yes")
+J.wakePhrases = ["OKビジョン", "ヘイジャービス", "ねえキリちゃん", "OKトイボックス"]
+func who(_ t: String) -> Int? { J.wakeMatch(in: t)?.index }
+for t in ["OKビジョン", "ok vision", "オッケービジョン、天気は"] { check(who(t) == 0, "name 0 \(t)") }
+for t in ["ヘイジャービス", "Hey ジャービス 天気は", "へい、じゃーびす", "ヘイ ジャビス"] { check(who(t) == 1, "name 1 \(t)") }
+for t in ["ねえキリちゃん", "ねぇきりちゃん、写真を撮って", "ねーキリちゃん"] { check(who(t) == 2, "name 2 \(t)") }
+check(who("オーケー、トイボックス") == 3, "name 3")
+for t in ["ジャービスは映画です", "キリンちゃん", "ねえ今日は切り上げよう", "トイボックスを片付けて"] { check(who(t) == nil, "no name \(t)") }
+check(J.afterWakeWord("ねぇキリちゃん、明日の予定は？") == "明日の予定は", "after name")
+check(J.isStop("ヘイジャービス、ストップ"), "stop with name")
+check(J.isPhotoOnly("ねえキリちゃん、写真を撮って"), "photo with name")
+J.wakePhrases = ["ヘイジャービス"]
+check(J.wakeRange(in: "OKビジョン") == nil, "switched-off name")
+for t in ["OK", "ねえ", "きり"] { check(!J.isUsableWakePhrase(t), "too short \(t)") }
+check(J.isUsableWakePhrase("キリちゃん") && J.isUsableWakePhrase("ジャービス"), "long enough")
 print(failures == 0 ? "Japanese commands: all passed" : "\(failures) failed")
 exit(failures == 0 ? 0 : 1)

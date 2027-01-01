@@ -9,11 +9,6 @@ import MWDATCore
 import MWDATCamera
 import MWDATInputs
 
-/// What a press on the glasses means to the app.
-enum GlassesButtonAction {
-    case toggleConversation, photo, toggleRecording
-}
-
 /// Manages Meta Ray-Ban glasses registration, connection, and camera streaming
 @MainActor
 final class GlassesManager: ObservableObject {
@@ -330,7 +325,7 @@ final class GlassesManager: ObservableObject {
 
     // MARK: - Glasses buttons (experimental in Meta's SDK)
 
-    var onButton: ((GlassesButtonAction) -> Void)?
+    var onButton: ((GlassesButton) -> Void)?
     /// Shown in Settings → Glasses.
     @Published var buttonStatus: String = "オフ"
 
@@ -441,22 +436,23 @@ final class GlassesManager: ObservableObject {
     }
 
     private func receive(_ event: InputEvent) {
-        let action: GlassesButtonAction
+        let button: GlassesButton
         switch event {
         case .capture(let press, _, _):
             switch press {
-            case .shortPress: action = .toggleConversation
-            case .doublePress: action = .photo
-            case .hold: action = .toggleRecording
+            case .shortPress: button = .captureShort
+            case .doublePress: button = .captureDouble
+            case .hold: button = .captureHold
             }
-        case .button, .select: action = .toggleConversation
+        case .button: button = .action
+        case .select: button = .temple
         case .nav, .back, .drag: return
         @unknown default: return
         }
         // One press can arrive from two sources; act on it once.
         guard Date().timeIntervalSince(lastButtonAt) > 0.8 else { return }
         lastButtonAt = Date()
-        onButton?(action)
+        onButton?(button)
     }
 
     // MARK: - Private Methods

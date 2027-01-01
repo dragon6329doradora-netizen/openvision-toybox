@@ -128,7 +128,7 @@ final class VoiceAgentViewModel: ObservableObject {
         setupVoiceCommandService()
         setupGlassesCallbacks()
         setupMeetingNotesCallbacks()
-        glassesManager.onButton = { [weak self] action in self?.handleGlassesButton(action) }
+        glassesManager.onButton = { [weak self] button in self?.handleGlassesButton(button) }
         glassesManager.refreshButtons()
         preloadLocalModelIfNeeded()
         // Resume wake-word listening when returning to this screen. onDisappear stops it
@@ -269,22 +269,46 @@ final class VoiceAgentViewModel: ObservableObject {
 
     // MARK: - Glasses buttons and iPhone Action button
 
-    /// Short press or temple tap: start/end the conversation. Double press: photo question.
-    /// Hold: start/stop the audio recording.
-    private func handleGlassesButton(_ action: GlassesButtonAction) {
-        NSLog("[OV] glasses button: %@", "\(action)")
-        switch action {
-        case .toggleConversation:
-            if meetingNotes.isActive { return }   // a stray tap must not disturb a recording
-            toggleSession()
-        case .photo:
-            if meetingNotes.isActive { return }
-            Task {
-                if settingsManager.settings.photoButtonAsksAI { await askAboutView() } else { await takePhotoOnly() }
+    /// Do what Settings → Glasses says for this button.
+    private func handleGlassesButton(_ button: GlassesButton) {
+        let setting = settingsManager.settings.buttonSetting(button)
+        NSLog("[OV] glasses button: %@ -> %@", button.rawValue, setting.action.rawValue)
+        // A stray tap must not disturb a recording.
+        if meetingNotes.isActive, setting.action != .recording { return }
+        switch setting.action {
+        case .conversation:
+            // The same AI again ends the conversation; another AI's button moves over to it.
+            if isSessionActive, setting.ai == nil || setting.ai == settingsManager.settings.aiBackend {
+                stopSession()
+            } else if switchAI(to: setting.ai), !isSessionActive {
+                startSession()
             }
-        case .toggleRecording:
-            toggleMeetingNotes()
+        case .photoSave: Task { await takePhotoOnly() }
+        case .photoAsk: if switchAI(to: setting.ai) { Task { await askAboutView() } }
+        case .recording: toggleMeetingNotes()
+        case .silence: if isSessionActive || ttsService.isSpeaking || NeuralSpeech.isAnySpeaking { performFullStop() }
+        case .newTopic:
+            Task {
+                await startNewConversation()
+                speakNotice("新しい話題にします。")
+            }
+        case .none: break
         }
+    }
+
+    /// Change the AI in use; it stays until something else is chosen. False if it isn't set up.
+    private func switchAI(to backend: AIBackendType?) -> Bool {
+        let current = settingsManager.settings.aiBackend
+        guard let backend, backend != current else { return true }
+        guard settingsManager.settings.isConfigured(backend) else {
+            speakNotice("\(backend.displayName)は、まだ設定されていません。")
+            return false
+        }
+        // These keep no connection, so a running conversation can carry on with the other one.
+        let connectionless: Set<AIBackendType> = [.openAI, .grok]
+        if isSessionActive, !(connectionless.contains(current) && connectionless.contains(backend)) { stopSession() }
+        settingsManager.settings.aiBackend = backend
+        return true
     }
 
     /// Run what the Action button or a shortcut asked for, once speech recognition is ready.
@@ -354,7 +378,11 @@ final class VoiceAgentViewModel: ObservableObject {
 
     private func askAboutView() async {
         let backend = AIBackendRegistry.backend(for: settingsManager.settings.aiBackend)
-        guard backend.supportsImageInput, !isLiveVideoMode, agentState != .thinking else { return }
+        guard backend.supportsImageInput else {
+            speakNotice("\(settingsManager.settings.aiBackend.displayName)は、写真の質問に使えません。")
+            return
+        }
+        guard !isLiveVideoMode, agentState != .thinking else { return }
         if !isSessionActive {
             startSession()
             for _ in 0..<50 where agentState == .connecting {
@@ -409,6 +437,8 @@ final class VoiceAgentViewModel: ObservableObject {
             ConversationContext.shared.clear()
             AppleFoundationService.shared.resetContext()
         }
+
+        ConversationManager.shared.resumePinnedContextOnce()
 
         // Configure audio routing for glasses if registered
         configureAudioForGlasses()
@@ -528,6 +558,7 @@ final class VoiceAgentViewModel: ObservableObject {
     }
 
     func stopSession() {
+        let backend = settingsManager.settings.aiBackend   // may be changed right after this returns
         cancelPendingAnswer()
         // If in live video mode, stop it first
         if isLiveVideoMode {
@@ -537,7 +568,7 @@ final class VoiceAgentViewModel: ObservableObject {
         }
 
         Task {
-            switch settingsManager.settings.aiBackend {
+            switch backend {
             case .openClaw:
                 await OpenClawService.shared.disconnect()
             case .geminiLive:
@@ -708,6 +739,9 @@ final class VoiceAgentViewModel: ObservableObject {
                 GemmaLocalService.shared.interrupt()
                 self.agentState = .listening
             }
+
+            // A name can belong to an AI: "ヘイジャービス" for one, "OKビジョン" for another.
+            _ = self.switchAI(to: self.voiceCommandService.spokenWakePhrase?.ai)
 
             // Auto-start session if not already active (use Task to avoid blocking)
             Task { @MainActor in

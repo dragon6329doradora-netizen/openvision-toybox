@@ -116,20 +116,9 @@ struct GlassesSettingsView: View {
                 }
 
                 Section {
-                    Toggle("メガネのボタンで操作", isOn: Binding(
-                        get: { SettingsManager.shared.settings.glassesButtonsEnabled },
-                        set: {
-                            SettingsManager.shared.settings.glassesButtonsEnabled = $0
-                            glassesManager.refreshButtons()
-                        }))
-                    Toggle("2回押しの写真をAIに質問する", isOn: Binding(
-                        get: { SettingsManager.shared.settings.photoButtonAsksAI },
-                        set: { SettingsManager.shared.settings.photoButtonAsksAI = $0 }))
-                    LabeledContent("状態", value: glassesManager.buttonStatus)
-                } header: {
-                    Text("ボタン操作（実験的）")
-                } footer: {
-                    Text("短く押す・テンプルをタップ：会話の開始と終了\n2回押す：写真を撮って保存（上の設定で、AIへの質問に変更）\n長押し：音声録音の開始と終了\n\nオンの間は、カメラボタンで普通の写真は撮れません。")
+                    NavigationLink { ButtonSettingsView() } label: {
+                        Label("ボタンの割り当て", systemImage: "button.programmable")
+                    }
                 }
 
                 // Camera Controls

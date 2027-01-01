@@ -34,6 +34,7 @@ struct ConversationListView: View {
                     Button {
                         // Fresh conversation: next exchange starts a new History entry with
                         // no carried-over model context.
+                        conversationManager.pin(nil)   // asking for a new chat ends the fixed one
                         conversationManager.startNewConversation()
                         ConversationContext.shared.clear()
                     } label: {
@@ -105,6 +106,9 @@ struct ConversationRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
+                if ConversationManager.shared.pinned?.id == conversation.id {
+                    Image(systemName: "pin.fill").font(.caption).foregroundColor(.orange)
+                }
                 Text(conversation.title)
                     .font(.headline)
                     .lineLimit(1)
@@ -144,6 +148,9 @@ struct ConversationRow: View {
 struct ConversationDetailView: View {
     let conversation: Conversation
     @State private var resumed = false
+    @ObservedObject private var manager = ConversationManager.shared
+
+    private var isPinned: Bool { manager.pinned?.id == conversation.id }
 
     var body: some View {
         ScrollView {
@@ -157,11 +164,29 @@ struct ConversationDetailView: View {
         .navigationTitle(conversation.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .secondaryAction) {
+                Button { manager.pin(isPinned ? nil : conversation) } label: {
+                    Label(isPinned ? "固定を外す" : "このチャットに固定", systemImage: isPinned ? "pin.slash" : "pin")
+                }
+            }
+            ToolbarItem(placement: .secondaryAction) {
+                let unsent = ClaudeHandoff.unsent(conversation)
+                Button { ClaudeHandoff.send(unsent, of: conversation) } label: {
+                    Label(unsent.isEmpty ? "Claudeに送る（新しい会話なし）" : "Claudeに送る（まだ送っていない分）", systemImage: "paperplane")
+                }
+                .disabled(unsent.isEmpty)
+            }
+            ToolbarItem(placement: .secondaryAction) {
+                Button { ClaudeHandoff.send(ClaudeHandoff.spoken(conversation), of: conversation) } label: {
+                    Label("Claudeに送る（全部）", systemImage: "paperplane.fill")
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     // Continue this conversation: make it current (new messages append to it)
                     // and reload its recent exchanges as the model's live context, so the next
                     // "Ok Vision" follow-up picks up where it left off.
+                    if !isPinned { manager.pin(nil) }   // otherwise the fixed chat would take over again
                     ConversationManager.shared.resumeConversation(conversation)
                     ConversationContext.shared.seed(from: conversation)
                     resumed = true

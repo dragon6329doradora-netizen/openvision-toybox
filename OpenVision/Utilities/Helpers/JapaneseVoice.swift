@@ -11,12 +11,72 @@ enum JapaneseVoice {
 
     // MARK: - Wake word
 
-    /// "OKビジョン", "オッケー ビジョン", "OK Vision" and the spellings the Japanese recognizer produces.
-    private static let wakePattern =
-        "(?:ok|o\\.k\\.|okay|オーケー|オッケー|オーケイ|オッケイ|おっけー|おーけー|ヘイ|へい|hey)[\\s、,。.・]*(?:vision|ビジョン|ヴィジョン|びじょん)"
+    /// Names the assistant answers to, set from the settings. Only touched on the main thread.
+    static var wakePhrases: [String] = ["OKビジョン"] {
+        didSet { if wakePhrases != oldValue { wakePatterns = wakePhrases.map(wakePattern) } }
+    }
+    private static var wakePatterns = ["OKビジョン"].map(wakePattern)
 
-    static func wakeRange(in text: String) -> Range<String.Index>? {
-        text.range(of: wakePattern, options: [.regularExpression, .caseInsensitive])
+    private static let okSpellings = "(?:ok|o\\.k\\.|okay|オーケー|オッケー|オーケイ|オッケイ|おっけー|おーけー|ヘイ|へい|hey)"
+    private static let heySpellings = "(?:hey|ヘイ|へい|ヘーイ|へーい|ヘー|へー)"
+    private static let visionSpellings = "(?:vision|ビジョン|ヴィジョン|びじょん)"
+    private static let gap = "[\\s、,。.・]*"
+
+    /// Short names would be heard in ordinary talk all the time.
+    static func isUsableWakePhrase(_ phrase: String) -> Bool { letters(phrase).count >= 4 }
+
+    static func isVision(_ phrase: String) -> Bool {
+        phrase.range(of: visionSpellings, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    private static func letters(_ phrase: String) -> [Character] {
+        phrase.filter { $0.isLetter || $0.isNumber || $0 == "ー" }.map { $0 }
+    }
+
+    /// Accepts the spellings the recognizer may choose: hiragana or katakana, small or long
+    /// vowels, pauses between words, "OK" and "Hey" in Latin letters or kana.
+    private static func wakePattern(_ phrase: String) -> String {
+        var rest = phrase.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        var parts: [String] = []
+        let latinNext = "(?![a-z])"
+        if let r = rest.range(of: "^(?:okay|ok|オーケー|オッケー|オーケイ|オッケイ|おっけー|おーけー)", options: .regularExpression) {
+            parts.append(okSpellings)
+            rest.removeSubrange(r)
+        } else if let r = rest.range(of: "^(?:hey" + latinNext + "|ヘイ|へい)", options: .regularExpression) {
+            parts.append(heySpellings)
+            rest.removeSubrange(r)
+        }
+        if let r = rest.range(of: "(?:vision|ビジョン|ヴィジョン|びじょん)", options: .regularExpression),
+           letters(String(rest[..<r.lowerBound])).isEmpty, letters(String(rest[r.upperBound...])).isEmpty {
+            parts.append(visionSpellings)
+        } else {
+            parts += letters(rest).map(spellings)
+        }
+        return parts.joined(separator: gap)
+    }
+
+    private static let sameSound: [(String, String)] = [
+        ("あぁアァ", "ー"), ("いぃイィ", "ー"), ("うぅウゥ", "ー"), ("えぇエェ", "ー"), ("おぉオォ", "ー"),
+    ]
+
+    private static func spellings(_ c: Character) -> String {
+        if c == "ー" { return "[ーぁ-おァ-オ]?" }
+        for (vowels, long) in sameSound where vowels.contains(c) { return "[" + vowels + long + "]" }
+        if "っッ".contains(c) { return "[っッ]?" }
+        let s = String(c)
+        let hira = s.applyingTransform(.hiraganaToKatakana, reverse: true) ?? s
+        let kata = s.applyingTransform(.hiraganaToKatakana, reverse: false) ?? s
+        if hira != kata, hira.count == 1, kata.count == 1 { return "[" + hira + kata + "]" + "ー?" }
+        return NSRegularExpression.escapedPattern(for: s)
+    }
+
+    static func wakeRange(in text: String) -> Range<String.Index>? { wakeMatch(in: text)?.range }
+
+    /// Which of `wakePhrases` was said, and where. The earliest one wins.
+    static func wakeMatch(in text: String) -> (index: Int, range: Range<String.Index>)? {
+        wakePatterns.enumerated().compactMap { index, pattern in
+            text.range(of: pattern, options: [.regularExpression, .caseInsensitive]).map { (index, $0) }
+        }.min { $0.1.lowerBound < $1.1.lowerBound }
     }
 
     static func afterWakeWord(_ text: String) -> String? {

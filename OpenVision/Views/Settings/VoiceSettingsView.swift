@@ -61,14 +61,8 @@ struct VoiceSettingsView: View {
                     }
                 }
 
-                if settingsManager.settings.wakeWordEnabled {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Wake Phrase")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                        TextField("Ok Vision", text: $settingsManager.settings.wakeWord)
-                            .autocorrectionDisabled()
-                    }
+                NavigationLink { WakePhrasesView() } label: {
+                    LabeledContent("呼び方", value: settingsManager.settings.activeWakePhrases.map(\.text).joined(separator: "、"))
                 }
             } header: {
                 Text("Wake Word")
