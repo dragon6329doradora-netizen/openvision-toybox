@@ -28,7 +28,7 @@ jobs:
           for k,v in p.items():
               if k.startswith(('CFBundle','MinimumOS','MWDAT','NS','UIBackground','UISupportedExternal','DTXcode','LS')): print(k,'=',str(v)[:200])
           b=open(a+'OpenVision','rb').read()
-          for w in ['録音を終了','写真を保存しました。','メガネのボタンで操作','AIの声の大きさ','音声ファイルも残す','ja-JP']: print(w, w.encode() in b or w.encode('utf-16-le') in b)
+          for w in ['ボタンの割り当て','ねえアシスタント','Claudeに送る（全部）','バージョンと変わった点','メガネのボタンごとに、することと使うAIを選べます']: print(w, w.encode() in b or w.encode('utf-16-le') in b)
           try:
               t=open(a+'Metadata.appintents/extract.actionsdata',encoding='utf-8').read()
               print(sorted(set(re.findall(r'"(?:identifier|key)"\s*:\s*"([^"]+)"',t)))[:30])
