@@ -13,7 +13,7 @@ struct Conversation: Identifiable, Codable, Equatable {
 
     init(
         id: UUID = UUID(),
-        title: String = "New Conversation",
+        title: String = "新しい会話",
         messages: [Message] = [],
         createdAt: Date = Date(),
         lastActivityAt: Date = Date()
@@ -48,7 +48,7 @@ struct Conversation: Identifiable, Codable, Equatable {
         lastActivityAt = Date()
 
         // Auto-generate title from first user message
-        if title == "New Conversation" && message.role == .user {
+        if title == "新しい会話" && message.role == .user {
             generateTitle()
         }
     }

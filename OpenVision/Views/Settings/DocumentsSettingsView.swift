@@ -17,7 +17,7 @@ struct DocumentsSettingsView: View {
         Form {
             Section {
                 if documents.isEmpty && !importing {
-                    Text("No documents yet. Import a manual, recipe, or guide — then ask about it by voice: “what does my router manual say about error 5?”")
+                    Text("まだ資料がありません。説明書などを入れておくと、「説明書でエラー5を調べて」のように声で聞けます。")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -27,7 +27,7 @@ struct DocumentsSettingsView: View {
                             .foregroundColor(.accentColor)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(doc.title).lineLimit(1)
-                            Text("\(doc.chunks.count) sections · \(doc.addedAt.formatted(date: .abbreviated, time: .omitted))")
+                            Text("\(doc.chunks.count)か所・\(doc.addedAt.formatted(date: .abbreviated, time: .omitted))")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -54,27 +54,27 @@ struct DocumentsSettingsView: View {
                 if importing {
                     HStack(spacing: 8) {
                         ProgressView()
-                        Text("Importing — extracting and indexing…")
+                        Text("読み込んでいます…")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
                 }
             } header: {
-                Text("Imported Documents")
+                Text("入れた資料")
             } footer: {
-                Text("Documents are indexed entirely on-device and never uploaded. Any backend can search them via the search_docs tool.")
+                Text("資料はiPhoneの中に保存されます。質問したときは、関係する部分だけが使っているAIに送られます。")
             }
 
             Section {
                 Button {
                     showImporter = true
                 } label: {
-                    Label("Import PDF or Text File", systemImage: "plus.circle.fill")
+                    Label("PDFか文字のファイルを入れる", systemImage: "plus.circle.fill")
                 }
                 .disabled(importing)
             }
         }
-        .navigationTitle("My Documents")
+        .navigationTitle("資料（説明書など）")
         .onAppear(perform: reload)
         .fileImporter(isPresented: $showImporter,
                       allowedContentTypes: [.pdf, .plainText, .text],
@@ -82,7 +82,7 @@ struct DocumentsSettingsView: View {
             guard case .success(let urls) = result, let url = urls.first else { return }
             importFile(url)
         }
-        .alert("Import failed", isPresented: .init(get: { errorMessage != nil },
+        .alert("読み込めませんでした", isPresented: .init(get: { errorMessage != nil },
                                                    set: { if !$0 { errorMessage = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {

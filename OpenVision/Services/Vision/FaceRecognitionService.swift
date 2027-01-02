@@ -41,12 +41,12 @@ final class FaceRecognitionService: ObservableObject {
 
     func rememberFace(name: String, from image: UIImage) async -> String {
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !cleanName.isEmpty else { return "What name should I save them under?" }
-        guard let cgImage = image.cgImage else { return "I couldn't get a clear picture — try again." }
+        guard !cleanName.isEmpty else { return "何という名前で覚えますか？" }
+        guard let cgImage = image.cgImage else { return "はっきり撮れませんでした。もう一度試してください。" }
 
         let prints = await Self.facePrintData(in: cgImage)
         guard let printData = prints.first else {
-            return "I don't see a face clearly. Have them look toward you and try again."
+            return "顔がよく見えません。こちらを向いてもらって、もう一度試してください。"
         }
 
         if let idx = knownFaces.firstIndex(where: { $0.name.lowercased() == cleanName.lowercased() }) {
@@ -55,17 +55,17 @@ final class FaceRecognitionService: ObservableObject {
             knownFaces.append(KnownFace(name: cleanName, printData: printData, lastSeen: Date()))
         }
         save()
-        return "Got it — I'll remember \(cleanName)."
+        return "\(cleanName)さんを覚えました。"
     }
 
     func identify(in image: UIImage) async -> String {
         guard !knownFaces.isEmpty else {
-            return "I don't know anyone yet. Say “remember this person as …” to teach me a face."
+            return "まだ誰も覚えていません。"
         }
-        guard let cgImage = image.cgImage else { return "I couldn't get a clear picture — try again." }
+        guard let cgImage = image.cgImage else { return "はっきり撮れませんでした。もう一度試してください。" }
 
         let prints = await Self.facePrintData(in: cgImage)
-        guard !prints.isEmpty else { return "I don't see anyone right now." }
+        guard !prints.isEmpty else { return "今は誰も見えません。" }
 
         let known = knownFaces.map { (name: $0.name, data: $0.printData) }
         var names: [String] = []
@@ -78,9 +78,9 @@ final class FaceRecognitionService: ObservableObject {
         save()
 
         switch names.count {
-        case 0: return "I see a face, but I don't recognise them."
-        case 1: return "That's \(names[0])."
-        default: return "I recognise \(names.joined(separator: ", "))."
+        case 0: return "顔は見えますが、覚えていない人です。"
+        case 1: return "\(names[0])さんです。"
+        default: return "\(names.joined(separator: "さん、"))さんがいます。"
         }
     }
 
@@ -93,7 +93,7 @@ final class FaceRecognitionService: ObservableObject {
     }
 
     func listKnownFaces() -> String {
-        guard !knownFaces.isEmpty else { return "I don't know anyone yet." }
+        guard !knownFaces.isEmpty else { return "まだ誰も覚えていません。" }
         let names = knownFaces.map { $0.name }
         return names.count == 1 ? "I know \(names[0])." : "I know \(names.count) people: \(names.joined(separator: ", "))."
     }

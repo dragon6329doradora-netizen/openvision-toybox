@@ -74,15 +74,15 @@ enum OAuthError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .cancelled: return "Sign-in was cancelled."
-        case .timedOut: return "Sign-in took too long. Try again."
-        case .portUnavailable(let port): return "Couldn't open the sign-in callback port (\(port)). Close other apps using it and try again."
-        case .stateMismatch: return "Sign-in response didn't match this request. Try again."
-        case .missingCode: return "Sign-in didn't return an authorization code."
-        case .provider(let message): return "Sign-in failed: \(message)"
-        case .tokenRequestFailed(let status): return "Sign-in token request failed (HTTP \(status))."
-        case .noAccessToken: return "Sign-in response didn't include an access token."
-        case .authorizationExpired: return "Your subscription sign-in expired. Sign in again in Settings."
+        case .cancelled: return "サインインをやめました。"
+        case .timedOut: return "サインインに時間がかかりすぎました。もう一度試してください。"
+        case .portUnavailable(let port): return "サインインの準備ができませんでした（\(port)）。他のアプリを閉じて、もう一度試してください。"
+        case .stateMismatch: return "サインインを確認できませんでした。もう一度試してください。"
+        case .missingCode: return "サインインが完了しませんでした。もう一度試してください。"
+        case .provider(let message): return "サインインできませんでした：\(message)"
+        case .tokenRequestFailed(let status): return "サインインできませんでした（HTTP \(status)）。"
+        case .noAccessToken: return "サインインが完了しませんでした。もう一度試してください。"
+        case .authorizationExpired: return "サインインの期限が切れました。設定でもう一度サインインしてください。"
         }
     }
 }

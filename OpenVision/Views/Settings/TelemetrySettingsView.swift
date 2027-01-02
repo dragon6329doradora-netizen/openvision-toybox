@@ -17,7 +17,7 @@ struct TelemetrySettingsView: View {
             pushSection
             privacySection
         }
-        .navigationTitle("Telemetry")
+        .navigationTitle("動作の記録（詳しい人向け）")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             // Sampling only runs while this screen is open unless push is on — no point paying
@@ -32,27 +32,27 @@ struct TelemetrySettingsView: View {
     // MARK: - Live device state
 
     private var liveSection: some View {
-        Section("Device") {
+        Section("このiPhone") {
             if let system = metrics.latestSystem {
-                metricRow("Memory", String(format: "%.0f / %.0f MB",
+                metricRow("メモリ", String(format: "%.0f / %.0f MB",
                                            system.memoryFootprintMB, system.memoryTotalMB))
-                metricRow("Jetsam headroom", String(format: "%.0f MB", system.memoryAvailableMB),
+                metricRow("メモリの残り", String(format: "%.0f MB", system.memoryAvailableMB),
                           tint: system.memoryAvailableMB < 500 ? .orange : nil)
                 metricRow("CPU", String(format: "%.0f%%", system.cpuPercent))
-                metricRow("Thermal", system.thermalLabel.capitalized,
+                metricRow("熱さ", system.thermalLabel.capitalized,
                           tint: system.thermalLevel >= 2 ? .orange : nil)
                 if let battery = system.batteryLevel {
-                    metricRow("Battery", String(format: "%.0f%%", battery * 100))
+                    metricRow("電池", String(format: "%.0f%%", battery * 100))
                 }
                 if system.isLowPowerMode {
-                    metricRow("Low power mode", "On", tint: .orange)
+                    metricRow("低電力モード", "オン", tint: .orange)
                 }
             } else {
-                Text("Sampling…").foregroundStyle(.secondary)
+                Text("測定中…").foregroundStyle(.secondary)
             }
 
-            Text("iOS exposes no temperature sensor or per-core clocks — thermal is a four-level "
-                 + "state, and CPU is this app's threads summed across cores (>100% is normal).")
+            Text("熱さは4段階の目安です。"
+                 + "CPUは合計なので、100%を超えることがあります。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -61,9 +61,9 @@ struct TelemetrySettingsView: View {
     // MARK: - Turn latency
 
     private var turnsSection: some View {
-        Section("Recent turns") {
+        Section("最近の会話の速さ") {
             if metrics.recentTurns.isEmpty {
-                Text("No turns recorded yet.").foregroundStyle(.secondary)
+                Text("まだ記録がありません。").foregroundStyle(.secondary)
             } else {
                 ForEach(metrics.recentTurns.prefix(8)) { turn in
                     turnRow(turn)
@@ -78,10 +78,10 @@ struct TelemetrySettingsView: View {
                 Text(turn.perceivedLatency.map { String(format: "%.2fs", $0) } ?? "—")
                     .font(.system(.title3, design: .monospaced))
                     .fontWeight(.semibold)
-                Text("perceived").font(.caption).foregroundStyle(.secondary)
+                Text("待った時間").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 if turn.abandoned {
-                    Text("abandoned").font(.caption2).foregroundStyle(.orange)
+                    Text("中断").font(.caption2).foregroundStyle(.orange)
                 }
             }
             // The stage breakdown is the whole point: it says WHICH part was slow.
@@ -103,14 +103,14 @@ struct TelemetrySettingsView: View {
         if let v = turn.timeToFirstToken { parts.append(String(format: "ttft %.2f", v)) }
         if let v = turn.generationDuration { parts.append(String(format: "gen %.2f", v)) }
         if let v = turn.ttsLeadIn { parts.append(String(format: "tts %.2f", v)) }
-        return parts.isEmpty ? "no stages recorded" : parts.joined(separator: " · ")
+        return parts.isEmpty ? "記録なし" : parts.joined(separator: " · ")
     }
 
     // MARK: - Push configuration
 
     private var pushSection: some View {
         Section {
-            Toggle("Push to InfluxDB", isOn: Binding(
+            Toggle("InfluxDBに送る", isOn: Binding(
                 get: { settingsManager.settings.telemetryEnabled },
                 set: { newValue in
                     settingsManager.settings.telemetryEnabled = newValue
@@ -122,37 +122,37 @@ struct TelemetrySettingsView: View {
                 labelledField("URL", "http://192.168.1.20:8086",
                               text: $settingsManager.settings.telemetryURL,
                               keyboard: .URL)
-                labelledField("Bucket", "metrics", text: $settingsManager.settings.telemetryBucket)
-                labelledField("Org", "openvision", text: $settingsManager.settings.telemetryOrg)
-                labelledField("Token", "InfluxDB v2 token",
+                labelledField("バケット", "metrics", text: $settingsManager.settings.telemetryBucket)
+                labelledField("組織", "openvision", text: $settingsManager.settings.telemetryOrg)
+                labelledField("トークン", "InfluxDB v2のトークン",
                               text: $settingsManager.settings.telemetryToken, secure: true)
-                labelledField("Device tag", "iphone",
+                labelledField("機器の名前", "iphone",
                               text: $settingsManager.settings.telemetryDeviceName)
 
-                Button("Apply & send a sample") {
+                Button("保存して試しに送る") {
                     applyTelemetryConfiguration()
                     metrics.sampleNow()
                     metrics.flush()
                 }
 
                 if metrics.isPushEnabled {
-                    Label("Pushing", systemImage: "checkmark.circle.fill")
+                    Label("送信中", systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.green)
                         .font(.caption)
                 }
             }
         } header: {
-            Text("Self-hosted push")
+            Text("自分のサーバーに送る")
         } footer: {
-            Text("Use your machine's LAN IP or .local name — localhost would mean this phone. "
-                 + "Run the stack from telemetry/docker-compose.yml.")
+            Text("パソコンのLANのIPアドレスを入れてください。"
+                 + "普段は使わない機能です。")
         }
     }
 
     private var privacySection: some View {
         Section {
-            Text("Timings and device health only. Transcripts, replies, prompts, and tool "
-                 + "arguments are never sent.")
+            Text("送るのは速さとiPhoneの状態だけです。"
+                 + "会話の内容は送りません。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

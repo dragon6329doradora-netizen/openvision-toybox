@@ -24,7 +24,7 @@ struct NeuralVoiceListView: View {
     @ObservedObject private var grokTTS = CloudTTSService.grok
     @ObservedObject private var openAITTS = CloudTTSService.openAI
 
-    static let sampleText = "Hello! This is how I sound. I'm your AI assistant."
+    static let sampleText = "こんにちは。この声で話します。よろしくお願いします。"
 
     var body: some View {
         List {
@@ -46,7 +46,7 @@ struct NeuralVoiceListView: View {
                 loaded = try await loadVoices()
                 loadError = nil
             } catch {
-                loadError = "Couldn't load the voice list: \(error.localizedDescription)"
+                loadError = "声の一覧を読み込めませんでした：\(error.localizedDescription)"
             }
         }
         .onChange(of: isAnySpeaking) { _, speaking in
@@ -69,9 +69,9 @@ struct NeuralVoiceListView: View {
 
     private var setupHint: String {
         switch engine {
-        case .kokoro: return "Download the Kokoro model to hear samples."
-        case .grok: return "Sign in to SuperGrok or add an xAI API key in Grok Settings to hear samples."
-        case .openAI: return "Add an OpenAI API key (with credits) in OpenAI Settings to hear samples. A ChatGPT subscription doesn't cover speech."
+        case .kokoro: return "試し聞きには、Kokoroのダウンロードが必要です。"
+        case .grok: return "試し聞きには、Grokの設定でサインインかAPIキーが必要です。"
+        case .openAI: return "試し聞きには、OpenAIのAPIキー（有料）が必要です。ChatGPTの契約では使えません。"
         case .appleSystem: return ""
         }
     }
@@ -123,7 +123,7 @@ struct NeuralVoiceListView: View {
                 .buttonStyle(.plain)
                 .disabled(!canPreview)
                 .opacity(canPreview ? 1 : 0.35)
-                .accessibilityLabel(previewingId == voice.id ? "Stop sample" : "Play sample of \(voice.name)")
+                .accessibilityLabel(previewingId == voice.id ? "試し聞きを止める" : "\(voice.name)を試し聞き")
 
                 if selection == voice.id {
                     Image(systemName: "checkmark")

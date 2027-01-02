@@ -14,26 +14,26 @@ struct AppleIntelligenceSettingsView: View {
                 HStack {
                     Image(systemName: status == nil ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
                         .foregroundStyle(status == nil ? .green : .orange)
-                    Text(status == nil ? "Ready" : "Unavailable")
+                    Text(status == nil ? "使えます" : "使えません")
                         .foregroundStyle(status == nil ? .green : .orange)
                 }
                 if let status {
                     Text(status).font(.caption).foregroundStyle(.secondary)
                 }
             } header: {
-                Text("Status")
+                Text("状態")
             } footer: {
-                Text("Apple's on-device model — private, offline, no download and no API cost. Requires iOS 26+ on an Apple-Intelligence device (iPhone 15 Pro and newer).")
+                Text("iPhoneの中で動くAppleのAIです。無料で、ネットがなくても動きます。iOS 26以降で、Apple Intelligenceに対応したiPhoneが必要です。")
             }
 
             Section {
-                Label("Private & on-device — nothing leaves your phone", systemImage: "lock.fill")
-                Label("No multi-GB download — managed by iOS", systemImage: "internaldrive")
-                Label("Text only — camera commands use a cloud backend", systemImage: "text.bubble")
+                Label("内容はiPhoneの外に出ません", systemImage: "lock.fill")
+                Label("大きなダウンロードはいりません", systemImage: "internaldrive")
+                Label("文字だけです。写真の質問は他のAIを使います", systemImage: "text.bubble")
             } header: {
-                Text("About")
+                Text("このアプリについて")
             } footer: {
-                Text("Supports the same hands-free commands as Local Gemma: face recognition and web search, routed on-device.")
+                Text("顔の記憶とウェブ検索も、声で使えます。")
             }
         }
         .navigationTitle("Apple Intelligence")

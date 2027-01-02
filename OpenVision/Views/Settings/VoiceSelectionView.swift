@@ -22,13 +22,13 @@ struct VoiceSelectionView: View {
             // System Default Option
             Section {
                 voiceRow(
-                    name: "System Default",
+                    name: "iPhoneの標準",
                     quality: nil,
                     identifier: nil,
                     isSelected: settingsManager.settings.selectedVoiceIdentifier == nil
                 )
             } footer: {
-                Text("Uses the default voice from iOS Settings → Accessibility → Spoken Content")
+                Text("iPhoneの設定 → アクセシビリティ →「読み上げコンテンツ」の声を使います")
             }
 
             // Premium Voices
@@ -44,9 +44,9 @@ struct VoiceSelectionView: View {
                         )
                     }
                 } header: {
-                    Text("Premium Voices")
+                    Text("プレミアム（最も自然）")
                 } footer: {
-                    Text("Highest quality, most natural sounding")
+                    Text("いちばん自然に聞こえる声です")
                 }
             }
 
@@ -63,9 +63,9 @@ struct VoiceSelectionView: View {
                         )
                     }
                 } header: {
-                    Text("Enhanced Voices")
+                    Text("拡張")
                 } footer: {
-                    Text("Better quality than default")
+                    Text("標準よりきれいな声です")
                 }
             }
 
@@ -82,7 +82,7 @@ struct VoiceSelectionView: View {
                         )
                     }
                 } header: {
-                    Text("Default Voices")
+                    Text("標準の声")
                 }
             }
 
@@ -90,17 +90,17 @@ struct VoiceSelectionView: View {
             Section {
                 Link(destination: URL(string: "App-prefs:ACCESSIBILITY&path=SPEECH")!) {
                     HStack {
-                        Label("Download More Voices", systemImage: "square.and.arrow.down")
+                        Label("声を追加でダウンロード", systemImage: "square.and.arrow.down")
                         Spacer()
                         Image(systemName: "arrow.up.right.square")
                             .foregroundColor(.secondary)
                     }
                 }
             } footer: {
-                Text("Download premium and enhanced voices in iOS Settings → Accessibility → Spoken Content → Voices")
+                Text("iPhoneの設定 → アクセシビリティ →「読み上げコンテンツ」→「声」で追加できます")
             }
         }
-        .navigationTitle("TTS Voice")
+        .navigationTitle("読み上げの声")
         .onAppear {
             loadVoices()
         }

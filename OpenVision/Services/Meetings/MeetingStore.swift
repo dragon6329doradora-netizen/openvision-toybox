@@ -35,7 +35,7 @@ final class MeetingStore: ObservableObject {
                 loaded[i].endedAt = loaded[i].startedAt.addingTimeInterval(loaded[i].segments.last?.offset ?? 0)
             }
             loaded[i].status = .needsSummary
-            loaded[i].summaryError = "The app closed before the summary was written."
+            loaded[i].summaryError = "要約を作る前に、アプリが閉じました。"
             loaded[i].summaryWaitingForApp = true
             write(loaded[i])
         }

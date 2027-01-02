@@ -217,7 +217,7 @@ final class MeetingNotesController: ObservableObject {
         if summaryMustWaitForApp {
             meeting.status = .needsSummary
             meeting.summaryWaitingForApp = true
-            meeting.summaryError = "Waiting for you to open the app: on-device AI can't run in the background."
+            meeting.summaryError = "アプリを開くと要約を作ります。"
             store.save(meeting)
             NSLog("[Meeting] summary waits for the app to be opened")
             return meeting
@@ -256,7 +256,7 @@ final class MeetingNotesController: ObservableObject {
     /// Add one action item to Apple Reminders and remember that it was added.
     func addToReminders(meetingID: UUID, itemID: UUID) async -> String {
         guard let meeting = store.meeting(id: meetingID),
-              let item = meeting.summary?.actionItems.first(where: { $0.id == itemID }) else { return "That action item is gone." }
+              let item = meeting.summary?.actionItems.first(where: { $0.id == itemID }) else { return "そのやることは、もうありません。" }
         let result = await NativeToolRegistry.shared.execute(name: "create_reminder", args: ["title": item.spoken])
         if result.hasPrefix("Reminder added") {
             // Re-read: the meeting may have been re-summarised or deleted while Reminders answered.

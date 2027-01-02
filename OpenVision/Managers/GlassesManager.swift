@@ -117,7 +117,7 @@ final class GlassesManager: ObservableObject {
             errorMessage = nil
             print("[GlassesManager] Unregistration successful")
         } catch {
-            errorMessage = "Unregister failed: \(error.localizedDescription)"
+            errorMessage = "登録を外せませんでした：\(error.localizedDescription)"
             print("[GlassesManager] Unregistration error: \(error)")
         }
     }
@@ -127,7 +127,7 @@ final class GlassesManager: ObservableObject {
     /// Start camera streaming from glasses
     func startStreaming() async {
         guard isRegistered else {
-            errorMessage = "Not registered with Meta AI"
+            errorMessage = "メガネがまだ登録されていません"
             print("[GlassesManager] Cannot start streaming - not registered")
             return
         }
@@ -139,7 +139,7 @@ final class GlassesManager: ObservableObject {
 
         // Check for connected device
         guard let deviceId = connectedDevice else {
-            errorMessage = "No glasses connected"
+            errorMessage = "メガネがつながっていません"
             print("[GlassesManager] Cannot start streaming - no device connected")
             return
         }
@@ -152,9 +152,9 @@ final class GlassesManager: ObservableObject {
         if let device = wearables.deviceForIdentifier(deviceId) {
             print("[GlassesManager] Device \(device.nameOrId()): type=\(device.deviceType()) link=\(device.linkState) compatibility=\(device.compatibility())")
             if device.compatibility() == .deviceUpdateRequired {
-                errorMessage = "Glasses firmware update required — update in the Meta AI app"
+                errorMessage = "メガネの更新が必要です。Meta AIアプリで更新してください"
             } else if device.compatibility() == .sdkUpdateRequired {
-                errorMessage = "Glasses too new for this SDK version"
+                errorMessage = "メガネが新しすぎて、このアプリではまだ使えません"
             }
         } else {
             print("[GlassesManager] deviceForIdentifier returned nil")
@@ -172,12 +172,12 @@ final class GlassesManager: ObservableObject {
             }
 
             guard status == .granted else {
-                errorMessage = "Camera permission denied"
+                errorMessage = "メガネのカメラが許可されていません"
                 print("[GlassesManager] Camera permission not granted")
                 return
             }
         } catch {
-            errorMessage = "Permission error: \(error.localizedDescription)"
+            errorMessage = "許可の確認に失敗しました：\(error.localizedDescription)"
             print("[GlassesManager] Permission error: \(error)")
             return
         }
@@ -192,7 +192,7 @@ final class GlassesManager: ObservableObject {
             guard let session = await startedSession(for: deviceId) else { return }
 
             guard let cam = try session.addCamera(config: config) else {
-                errorMessage = "Failed to attach camera to device session"
+                errorMessage = "メガネのカメラにつながりませんでした"
                 print("[GlassesManager] addCamera returned nil")
                 releaseSessionIfUnused()
                 return
@@ -204,7 +204,7 @@ final class GlassesManager: ObservableObject {
             isStreaming = true
             print("[GlassesManager] Streaming started successfully")
         } catch {
-            errorMessage = "Stream start failed: \(error.localizedDescription)"
+            errorMessage = "カメラを始められませんでした：\(error.localizedDescription)"
             print("[GlassesManager] Stream start error: \(error)")
             cleanupStreamListeners()
             camera?.stop()
@@ -234,7 +234,7 @@ final class GlassesManager: ObservableObject {
     /// Capture a photo from the glasses camera
     func capturePhoto() async {
         guard isStreaming, let stream = camera?.stream else {
-            errorMessage = "Streaming must be active to capture photos"
+            errorMessage = "写真を撮るには、先にカメラを始めてください"
             return
         }
 
@@ -243,7 +243,7 @@ final class GlassesManager: ObservableObject {
         // Non-throwing since 0.9.0; failures surface as StreamError.photoCaptureFailed
         // on the error publisher, which setupStreamListeners already routes to errorMessage.
         if !stream.capturePhoto(format: .jpeg) {
-            errorMessage = "Failed to start photo capture"
+            errorMessage = "写真を撮れませんでした"
             print("[GlassesManager] capturePhoto returned false")
         }
     }
@@ -279,7 +279,7 @@ final class GlassesManager: ObservableObject {
                 for await error in session.errorStream() {
                     print("[GlassesManager] Device session error: \(error.description)")
                     // The buttons retry quietly in the background; only a camera request reports.
-                    if !self.openingForButtons { self.errorMessage = "Session error: \(error.description)" }
+                    if !self.openingForButtons { self.errorMessage = "メガネとの接続で問題が起きました：\(error.description)" }
                 }
             }
             defer { errorTask.cancel() }
@@ -302,7 +302,7 @@ final class GlassesManager: ObservableObject {
                 return first
             }
             guard started else {
-                if !openingForButtons { errorMessage = "Device session did not start (timeout)" }
+                if !openingForButtons { errorMessage = "メガネとの接続に時間がかかりすぎました" }
                 dumpSDKLogs(since: 30)
                 session.stop()
                 return nil
@@ -310,7 +310,7 @@ final class GlassesManager: ObservableObject {
             deviceSession = session
             return session
         } catch {
-            if !openingForButtons { errorMessage = "Session start failed: \(error.localizedDescription)" }
+            if !openingForButtons { errorMessage = "メガネにつながりませんでした：\(error.localizedDescription)" }
             print("[GlassesManager] Session start error: \(error)")
             return nil
         }

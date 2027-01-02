@@ -29,8 +29,8 @@ enum RecorderError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .inputUnavailable: return "Microphone input unavailable"
-        case .tapFailed(let reason): return "Mic tap failed: \(reason)"
+        case .inputUnavailable: return "マイクを使えません"
+        case .tapFailed(let reason): return "マイクを使えません：\(reason)"
         }
     }
 }

@@ -1109,11 +1109,11 @@ final class GemmaLocalService: ObservableObject {
         var errorDescription: String? {
             switch self {
             case .modelNotLoaded:
-                return "The local Gemma model isn't loaded. Download it in Settings → AI Backend → Local (Gemma 4)."
+                return "iPhoneの中のAIが、まだダウンロードされていません。"
             case .backgrounded:
-                return "On-device AI can't run while the app is in the background. Bring OpenVision to the foreground."
+                return "iPhoneの中のAIは、アプリを開いている間だけ使えます。"
             case .badFrame:
-                return "The camera frame couldn't be decoded."
+                return "カメラの画像を読み取れませんでした。"
             }
         }
     }

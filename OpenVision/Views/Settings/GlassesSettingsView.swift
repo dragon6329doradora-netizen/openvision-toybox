@@ -28,7 +28,7 @@ struct GlassesSettingsView: View {
                         Text("登録済み")
                             .foregroundColor(.green)
                         Spacer()
-                        Button("Unregister") {
+                        Button("登録を外す") {
                             showingUnregisterConfirmation = true
                         }
                         .foregroundColor(.red)
@@ -36,7 +36,7 @@ struct GlassesSettingsView: View {
                     }
                 } else {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Register with Meta AI app to access your glasses")
+                        Text("Meta AIアプリでメガネを登録すると使えます")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
 
@@ -48,7 +48,7 @@ struct GlassesSettingsView: View {
                                 if isRegistering {
                                     ProgressView()
                                         .padding(.trailing, 8)
-                                    Text("Opening Meta AI...")
+                                    Text("Meta AIを開いています…")
                                 } else {
                                     Image(systemName: "person.badge.plus")
                                     Text("メガネを登録（Meta AIを開く）")
@@ -71,16 +71,16 @@ struct GlassesSettingsView: View {
                     }
                 }
             } header: {
-                Text("Registration")
+                Text("登録")
             } footer: {
-                Text("Registration opens the Meta AI app where you'll grant OpenVision access to your glasses.")
+                Text("押すとMeta AIアプリが開きます。そこで、このアプリがメガネを使うことを許可してください。")
             }
 
             // Device Status Section
             if glassesManager.isRegistered {
                 Section {
                     HStack {
-                        Text("Connected Devices")
+                        Text("つながっている機器")
                         Spacer()
                         Text("\(glassesManager.connectedDeviceCount)")
                             .foregroundColor(.secondary)
@@ -88,7 +88,7 @@ struct GlassesSettingsView: View {
 
                     if let device = glassesManager.connectedDevice {
                         HStack {
-                            Text("Active Device")
+                            Text("使っている機器")
                             Spacer()
                             Text(device)
                                 .foregroundColor(.secondary)
@@ -96,23 +96,23 @@ struct GlassesSettingsView: View {
                     }
 
                     HStack {
-                        Text("Streaming")
+                        Text("カメラの映像")
                         Spacer()
                         if glassesManager.isStreaming {
                             HStack(spacing: 4) {
                                 Circle()
                                     .fill(.red)
                                     .frame(width: 8, height: 8)
-                                Text("Active")
+                                Text("使用中")
                                     .foregroundColor(.red)
                             }
                         } else {
-                            Text("Inactive")
+                            Text("停止中")
                                 .foregroundColor(.secondary)
                         }
                     }
                 } header: {
-                    Text("Device Status")
+                    Text("メガネの状態")
                 }
 
                 Section {
@@ -128,7 +128,7 @@ struct GlassesSettingsView: View {
                             await glassesManager.startStreaming()
                         }
                     } label: {
-                        Label("Start Camera Stream", systemImage: "video")
+                        Label("カメラを始める", systemImage: "video")
                     }
                     .disabled(glassesManager.isStreaming)
 
@@ -141,7 +141,7 @@ struct GlassesSettingsView: View {
                             do {
                                 try await Wearables.shared.openDATGlassesAppUpdate()
                             } catch {
-                                glassesManager.errorMessage = "Glasses app update hand-off failed: \(error.localizedDescription)"
+                                glassesManager.errorMessage = "メガネ側アプリの更新画面を開けませんでした：\(error.localizedDescription)"
                             }
                         }
                     } label: {
@@ -153,7 +153,7 @@ struct GlassesSettingsView: View {
                             await glassesManager.stopStreaming()
                         }
                     } label: {
-                        Label("Stop Camera Stream", systemImage: "video.slash")
+                        Label("カメラを止める", systemImage: "video.slash")
                     }
                     .disabled(!glassesManager.isStreaming)
 
@@ -162,13 +162,13 @@ struct GlassesSettingsView: View {
                             await glassesManager.capturePhoto()
                         }
                     } label: {
-                        Label("Capture Photo", systemImage: "camera")
+                        Label("写真を撮る", systemImage: "camera")
                     }
                     .disabled(!glassesManager.isStreaming)
                 } header: {
-                    Text("Camera Controls")
+                    Text("カメラの確認")
                 } footer: {
-                    Text("Use camera controls to test glasses connectivity.")
+                    Text("メガネとつながっているかを、カメラで確かめられます。")
                 }
             }
 
@@ -176,7 +176,7 @@ struct GlassesSettingsView: View {
             Section {
                 Link(destination: URL(string: "https://developer.meta.com/docs/wearables")!) {
                     HStack {
-                        Text("Meta Wearables Documentation")
+                        Text("Metaの開発者向け説明（英語）")
                         Spacer()
                         Image(systemName: "arrow.up.right.square")
                             .foregroundColor(.secondary)
@@ -186,29 +186,29 @@ struct GlassesSettingsView: View {
                 NavigationLink {
                     TroubleshootingView()
                 } label: {
-                    Text("Troubleshooting")
+                    Text("困ったとき")
                 }
             } header: {
-                Text("Help")
+                Text("ヘルプ")
             }
         }
-        .navigationTitle("Glasses")
+        .navigationTitle("メガネ")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(
-            "Unregister Glasses",
+            "メガネの登録を外す",
             isPresented: $showingUnregisterConfirmation,
             titleVisibility: .visible
         ) {
-            Button("Unregister", role: .destructive) {
+            Button("登録を外す", role: .destructive) {
                 Task {
                     await glassesManager.unregister()
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button("キャンセル", role: .cancel) {}
         } message: {
-            Text("This will disconnect your glasses from OpenVision. You'll need to re-register to use them again.")
+            Text("このアプリとメガネの接続を外します。また使うには登録し直しが必要です。")
         }
-        .alert("Error", isPresented: .constant(glassesManager.errorMessage != nil)) {
+        .alert("エラー", isPresented: .constant(glassesManager.errorMessage != nil)) {
             Button("OK") {
                 glassesManager.errorMessage = nil
             }
@@ -246,37 +246,37 @@ struct GlassesSettingsView: View {
 struct TroubleshootingView: View {
     var body: some View {
         List {
-            Section("Registration Issues") {
+            Section("登録できないとき") {
                 TroubleshootingItem(
-                    title: "Meta AI app not opening",
-                    solution: "Make sure Meta AI app is installed and you're signed in."
+                    title: "Meta AIアプリが開かない",
+                    solution: "Meta AIアプリが入っていて、ログインしているか確かめてください。"
                 )
                 TroubleshootingItem(
-                    title: "Registration fails",
-                    solution: "Enable Developer Mode in Meta AI app settings, then try again."
+                    title: "登録に失敗する",
+                    solution: "Meta AIアプリの設定で開発者モードをオンにして、もう一度試してください。"
                 )
                 TroubleshootingItem(
-                    title: "App not appearing in Meta AI",
-                    solution: "Check that your Meta App ID is correctly configured."
+                    title: "Meta AIにこのアプリが出てこない",
+                    solution: "Meta AIアプリの開発者モードがオンか確かめてください。"
                 )
             }
 
-            Section("Connection Issues") {
+            Section("つながらないとき") {
                 TroubleshootingItem(
-                    title: "No devices found",
-                    solution: "Ensure your glasses are paired with your iPhone via Bluetooth."
+                    title: "メガネが見つからない",
+                    solution: "メガネとiPhoneがBluetoothでつながっているか確かめてください。"
                 )
                 TroubleshootingItem(
-                    title: "Streaming not starting",
-                    solution: "Close other apps that might be using the glasses camera."
+                    title: "カメラが始まらない",
+                    solution: "メガネのカメラを使っている他のアプリを閉じてください。"
                 )
                 TroubleshootingItem(
-                    title: "Poor video quality",
-                    solution: "Make sure you have good lighting and stable Bluetooth connection."
+                    title: "映像がきれいに映らない",
+                    solution: "明るい場所で、iPhoneをメガネの近くに置いて試してください。"
                 )
             }
         }
-        .navigationTitle("Troubleshooting")
+        .navigationTitle("困ったとき")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

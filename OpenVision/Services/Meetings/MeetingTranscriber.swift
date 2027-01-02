@@ -82,7 +82,7 @@ final class MeetingTranscriber {
     }
 
     private var languageName: String {
-        if locale.identifier == MeetingLanguage.mixedIndia { return "Hinglish" }
+        if locale.identifier == MeetingLanguage.mixedIndia { return "混在" }
         return Locale.current.localizedString(forIdentifier: locale.identifier) ?? locale.identifier
     }
 
@@ -474,13 +474,13 @@ enum MeetingNotesError: LocalizedError {
         case .languageNotSupported(let name):
             return "\(name) can't be transcribed on this phone. Pick another language in Settings → Voice → Meeting Notes."
         case .cancelled:
-            return "Stopped before listening started."
+            return "聞き取りが始まる前に止まりました。"
         case .languageNeedsDownload(let name):
-            return "The \(name) speech model needs a one-time download. Connect to the internet and try again."
-        case .recognizerUnavailable: return "Speech recognition isn't available right now."
-        case .micUnavailable: return "The microphone isn't available. Is a call in progress?"
-        case .notAuthorized: return "Meeting notes need microphone and speech recognition access."
-        case .alreadyRunning: return "Meeting notes are already running."
+            return "\(name)の聞き取りには、最初の1回だけダウンロードが必要です。ネットにつないで、もう一度試してください。"
+        case .recognizerUnavailable: return "音声認識は今使えません。"
+        case .micUnavailable: return "マイクを使えません。通話中ではありませんか？"
+        case .notAuthorized: return "録音には、マイクと音声認識の許可が必要です。"
+        case .alreadyRunning: return "もう録音中です。"
         }
     }
 }
@@ -607,7 +607,7 @@ private final class AnalyzerSession: @unchecked Sendable {
                 NSLog("[Meeting] SpeechAnalyzer model for %@ not installed (%@) — on-device fallback this time", supported.identifier, "\(status)")
                 return nil
             }
-            onStatus("Downloading the \(languageName) speech model (one time)…")
+            onStatus("\(languageName)の聞き取りデータをダウンロード中（最初の1回だけ）…")
             NSLog("[Meeting] downloading SpeechAnalyzer model for %@", supported.identifier)
             // The download runs on its own, so stopping during it returns at once; the download
             // carries on and the next meeting can use the model.
@@ -615,7 +615,7 @@ private final class AnalyzerSession: @unchecked Sendable {
             Task.detached {
                 do {
                     try await download(progress: { fraction in
-                        onStatus("Downloading the \(languageName) speech model (one time)… \(Int(fraction * 100))%")
+                        onStatus("\(languageName)の聞き取りデータをダウンロード中（最初の1回だけ）… \(Int(fraction * 100))%")
                     })
                     outcome.set(nil)
                 } catch {

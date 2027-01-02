@@ -71,10 +71,10 @@ final class TTSService: NSObject, ObservableObject {
     /// Get display name for a voice quality
     static func qualityDisplayName(_ quality: AVSpeechSynthesisVoiceQuality) -> String {
         switch quality {
-        case .default: return "Default"
-        case .enhanced: return "Enhanced"
-        case .premium: return "Premium"
-        @unknown default: return "Unknown"
+        case .default: return "標準"
+        case .enhanced: return "拡張"
+        case .premium: return "プレミアム"
+        @unknown default: return "不明"
         }
     }
 

@@ -26,25 +26,25 @@ struct AdditionalInstructionsView: View {
             // Character count
             HStack {
                 Spacer()
-                Text("\(instructions.count) characters")
+                Text("\(instructions.count)文字")
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .padding()
             }
             .background(Color(.systemGroupedBackground))
         }
-        .navigationTitle("Custom Instructions")
+        .navigationTitle("AIへのお願い（話し方など）")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
+                Button("保存") {
                     saveInstructions()
                     dismiss()
                 }
             }
 
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") {
+                Button("キャンセル") {
                     dismiss()
                 }
             }
@@ -56,7 +56,7 @@ struct AdditionalInstructionsView: View {
             VStack(spacing: 12) {
                 Divider()
 
-                Text("These instructions will be added to the AI assistant's system prompt. Use this to customize behavior, provide context about yourself, or set preferences.")
+                Text("ここに書いたことを、AIが毎回守って答えます。例：「短く答えて」「りゅうちゃんと呼んで」")
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)

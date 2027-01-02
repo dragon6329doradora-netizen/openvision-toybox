@@ -105,7 +105,7 @@ final class VoiceAgentViewModel: ObservableObject {
             case .thinking: return "考え中…"
             case .speaking: return "話しています…"
             case .toolRunning: return "実行中…"
-            case .liveVideo: return "Live Video"
+            case .liveVideo: return "映像で会話中"
             }
         }
 
@@ -417,12 +417,12 @@ final class VoiceAgentViewModel: ObservableObject {
     func startSession() {
         // Meeting notes own the mic and the audio route until they stop.
         guard !meetingNotes.isActive else {
-            errorMessage = "Meeting notes are running. Stop them first."
+            errorMessage = "録音中です。先に録音を止めてください。"
             return
         }
         // Check configuration
         guard settingsManager.settings.isCurrentBackendConfigured else {
-            errorMessage = "Please configure \(settingsManager.settings.aiBackend.displayName) in Settings"
+            errorMessage = "設定で、\(settingsManager.settings.aiBackend.displayName)を使えるようにしてください"
             return
         }
 
@@ -497,11 +497,11 @@ final class VoiceAgentViewModel: ObservableObject {
                     // Put in listening mode (not waiting for wake word)
                     voiceCommandService.enterConversationMode()
                 } else {
-                    errorMessage = "Speech recognition not authorized"
+                    errorMessage = "音声認識が許可されていません。iPhoneの設定で許可してください"
                 }
 
             } catch {
-                errorMessage = "Failed to connect: \(error.localizedDescription)"
+                errorMessage = "つながりませんでした：\(error.localizedDescription)"
                 isSessionActive = false
                 agentState = .idle
             }
@@ -691,7 +691,7 @@ final class VoiceAgentViewModel: ObservableObject {
             startWakeWordListening()
         } else {
             print("[VoiceAgent] Speech recognition not authorized")
-            errorMessage = "Speech recognition not authorized. Please enable in Settings."
+            errorMessage = "音声認識が許可されていません。iPhoneの設定で許可してください。"
         }
     }
 
@@ -1219,7 +1219,7 @@ final class VoiceAgentViewModel: ObservableObject {
                 agentState = isSessionActive ? .listening : .idle
             }
         } catch {
-            errorMessage = "Failed to send command: \(error.localizedDescription)"
+            errorMessage = "送れませんでした：\(error.localizedDescription)"
             agentState = isSessionActive ? .listening : .idle
         }
     }
@@ -1263,16 +1263,16 @@ final class VoiceAgentViewModel: ObservableObject {
             do {
                 try await activeLiveService.reconnect()
             } catch {
-                errorMessage = "Couldn't reconnect the live session: \(error.localizedDescription)"
+                errorMessage = "映像の会話につなぎ直せませんでした：\(error.localizedDescription)"
                 await stopLiveVideoMode()
-                aiTranscript = "Starting fresh. Live video has stopped because the connection could not be restored."
+                aiTranscript = "新しい会話にしました。つなぎ直せなかったので、映像は止まりました。"
                 return
             }
         } else if settingsManager.settings.aiBackend == .geminiLive {
             do {
                 try await geminiLive.reconnect()
             } catch {
-                errorMessage = "Couldn't reconnect the Gemini session: \(error.localizedDescription)"
+                errorMessage = "Geminiにつなぎ直せませんでした：\(error.localizedDescription)"
                 if isLiveVideoMode {
                     aiTranscript = "新しい会話にしました。ジェミニには再接続できませんでした。"
                 } else {
@@ -1283,7 +1283,7 @@ final class VoiceAgentViewModel: ObservableObject {
         }
 
         if isLiveVideoMode {
-            aiTranscript = "Starting fresh."
+            aiTranscript = "新しい会話を始めます。"
         } else {
             speakNotice("新しい会話を始めます。")
         }
@@ -1299,7 +1299,7 @@ final class VoiceAgentViewModel: ObservableObject {
         }
 
         guard glassesManager.isRegistered else {
-            ttsService.speak("Please connect your glasses first")
+            ttsService.speak("先にメガネをつないでください")
             return
         }
 
@@ -1314,7 +1314,7 @@ final class VoiceAgentViewModel: ObservableObject {
         // Pick the live backend: OpenAI Realtime when OpenAI is the selected + configured backend,
         // otherwise Gemini Live (the default video provider for every other backend).
         guard let (service, label) = resolveLiveService() else {
-            ttsService.speak("Please configure your Gemini or OpenAI API key in settings")
+            ttsService.speak("設定で、GeminiかOpenAIのAPIキーを入れてください")
             return
         }
         activeLiveService = service
@@ -1342,7 +1342,7 @@ final class VoiceAgentViewModel: ObservableObject {
         do {
             try await service.connect()
         } catch {
-            errorMessage = "Failed to connect to \(label): \(error.localizedDescription)"
+            errorMessage = "\(label)につながりませんでした：\(error.localizedDescription)"
             activeLiveService = nil
             // Cleanup: stop streaming and restart voice commands
             if glassesManager.isStreaming {
@@ -1376,7 +1376,7 @@ final class VoiceAgentViewModel: ObservableObject {
         do {
             try audioCapture.startCapture()
         } catch {
-            errorMessage = "Failed to start audio capture: \(error.localizedDescription)"
+            errorMessage = "マイクを使えませんでした：\(error.localizedDescription)"
             await service.disconnect()
             activeLiveService = nil
             voiceCommandService.enterConversationMode()
@@ -1396,7 +1396,7 @@ final class VoiceAgentViewModel: ObservableObject {
         print("[VoiceAgent] ✓ Live video mode active - \(label) handling audio + video")
 
         // Announce to user
-        ttsService.speak("Live video mode active")
+        ttsService.speak("映像での会話を始めます")
     }
 
     /// Resolve which live-video backend to use, or nil if none is configured.
@@ -1428,7 +1428,7 @@ final class VoiceAgentViewModel: ObservableObject {
             await glassesManager.startStreaming()
         }
         guard glassesManager.isStreaming else {
-            ttsService.speak("I couldn't start the glasses camera")
+            ttsService.speak("メガネのカメラを始められませんでした")
             return
         }
 
@@ -1456,7 +1456,7 @@ final class VoiceAgentViewModel: ObservableObject {
         startWatchLoop()
 
         print("[VoiceAgent] ✓ Local live video mode active - watch loop + questions on latest frame")
-        ttsService.speak("Live video mode active, on device")
+        ttsService.speak("映像での会話を始めます")
     }
 
     /// Answer a spoken question in local live video mode using a fresh, settled glasses frame.
@@ -1863,7 +1863,7 @@ final class VoiceAgentViewModel: ObservableObject {
         }
 
         print("[VoiceAgent] Live video mode stopped")
-        ttsService.speak("Live video mode ended")
+        ttsService.speak("映像での会話を終わりました")
     }
 
     /// Setup live backend callbacks for audio/transcription (Gemini Live or OpenAI Realtime)
@@ -1885,7 +1885,7 @@ final class VoiceAgentViewModel: ObservableObject {
                 let stopKeywords = ["stop video", "stop streaming", "stop live", "end video",
                                    "exit video", "disable video", "stop the video", "end live",
                                    "स्टॉप", "वीडियो बंद", "बंद करो", "रुको"]
-                if self.isLiveVideoMode && stopKeywords.contains(where: { lowerText.contains($0) }) {
+                if self.isLiveVideoMode, JapaneseVoice.isLiveStop(text) || stopKeywords.contains(where: { lowerText.contains($0) }) {
                     print("[VoiceAgent] Stop command detected in transcription: \(text)")
                     await self.stopLiveVideoMode()
                     return
@@ -1981,7 +1981,7 @@ final class VoiceAgentViewModel: ObservableObject {
 
     private func startRecording() async {
         guard glassesManager.isRegistered else {
-            errorMessage = "Connect your glasses first to record."
+            errorMessage = "録画するには、先にメガネをつないでください。"
             return
         }
         // Recording needs a live frame stream; start it if the user isn't already in live video.
@@ -1989,7 +1989,7 @@ final class VoiceAgentViewModel: ObservableObject {
             await glassesManager.startStreaming()
         }
         guard glassesManager.isStreaming else {
-            errorMessage = "Couldn't start the glasses camera to record."
+            errorMessage = "メガネのカメラを始められず、録画できませんでした。"
             return
         }
 
@@ -2003,7 +2003,7 @@ final class VoiceAgentViewModel: ObservableObject {
             guard let self else { return }
             self.isRecording = false
             self.glassesManager.onVideoSampleBuffer = nil
-            self.showRecordingStatus(url != nil ? "Saved to Photos" : "Couldn't save recording")
+            self.showRecordingStatus(url != nil ? "写真アプリに保存しました" : "録画を保存できませんでした")
         }
 
         do {
@@ -2011,7 +2011,7 @@ final class VoiceAgentViewModel: ObservableObject {
             isRecording = true
         } catch {
             glassesManager.onVideoSampleBuffer = nil
-            errorMessage = "Recording failed to start: \(error.localizedDescription)"
+            errorMessage = "録画を始められませんでした：\(error.localizedDescription)"
         }
     }
 
@@ -2043,7 +2043,7 @@ final class VoiceAgentViewModel: ObservableObject {
         }
         meetingNotes.onFailure = { [weak self] reason in
             Task {
-                self?.errorMessage = "Meeting notes stopped: \(reason) What was transcribed is saved."
+                self?.errorMessage = "録音が止まりました：\(reason) そこまでの文字は保存しています。"
                 await self?.stopMeetingNotes()
             }
         }
@@ -2106,7 +2106,7 @@ final class VoiceAgentViewModel: ObservableObject {
         case .saved(let m):
             meeting = m
         case .savedInMemoryOnly(let m):
-            speakNotice("注意。録音の文字起こしをスマホに保存できませんでした。アプリを閉じる前に、Meetingsタブから共有してください。")
+            speakNotice("注意。録音の文字起こしをスマホに保存できませんでした。アプリを閉じる前に、「録音」の画面から共有してください。")
             // A new notice would cut this one off (the Apple and cloud voices stop on a new
             // speak), so let the warning finish first.
             await waitForSpeechToFinish(timeout: 20)
@@ -2139,7 +2139,7 @@ final class VoiceAgentViewModel: ObservableObject {
             speakNotice(MeetingNotesLogic.spokenRecap(summary))
         } else {
             let why = updated?.summaryError.map { " \($0)" } ?? ""
-            speakNotice("文字起こしは保存しましたが、要約を作れませんでした。\(why) Meetingsタブからやり直せます。")
+            speakNotice("文字起こしは保存しましたが、要約を作れませんでした。\(why) 「録音」の画面からやり直せます。")
         }
     }
 
@@ -2204,7 +2204,7 @@ final class VoiceAgentViewModel: ObservableObject {
                 return
             }
             agentState = isSessionActive ? .listening : .idle
-            speakResponse("This on-device model is text only. For camera questions, select Qwen 3.5 as your local model, or switch to Gemini or OpenClaw in Settings.")
+            speakResponse("このAIは写真の質問に使えません。設定でChatGPTかGeminiを選んでください。")
             return
         }
         // Route the command. With Apple TTS, stream the answer: speak sentences as they generate.
@@ -2298,7 +2298,7 @@ final class VoiceAgentViewModel: ObservableObject {
         case "remember":
             agentState = .thinking
             guard !intent.name.isEmpty else {
-                speakResponse("Sure — what's their name?")
+                speakResponse("名前を教えてください。")
                 return
             }
             guard let image = await currentGlassesImage() else {
@@ -2399,12 +2399,12 @@ final class VoiceAgentViewModel: ObservableObject {
                 NSLog("[OV] No image available — capture returned nil; NOT sending to model")
                 // Don't send a degraded text-only prompt to the model — that's what makes it
                 // reply "please provide an image". Tell the user directly and stop.
-                errorMessage = "Couldn't capture a photo (streaming: \(glassesManager.isStreaming ? "on" : "off"), registered: \(glassesManager.isRegistered ? "yes" : "no")). Try again."
+                errorMessage = "写真を撮れませんでした（カメラ：\(glassesManager.isStreaming ? "動作中" : "停止中")、メガネの登録：\(glassesManager.isRegistered ? "済み" : "まだ")）。もう一度試してください。"
                 speakResponse("メガネから写真を受け取れませんでした。もう一度試してください。")
             }
         } catch {
             print("[VoiceAgent] Failed to send: \(error)")
-            errorMessage = "Failed to send: \(error.localizedDescription)"
+            errorMessage = "送れませんでした：\(error.localizedDescription)"
             agentState = isSessionActive ? .listening : .idle
 
             // Stop streaming on error if we started it for this photo

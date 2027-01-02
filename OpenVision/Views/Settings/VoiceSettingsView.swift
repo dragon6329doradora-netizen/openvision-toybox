@@ -15,7 +15,7 @@ struct VoiceSettingsView: View {
     private var selectedVoiceName: String {
         guard let identifier = settingsManager.settings.selectedVoiceIdentifier,
               let voice = AVSpeechSynthesisVoice(identifier: identifier) else {
-            return "System Default"
+            return "iPhoneの標準"
         }
         return voice.name
     }
@@ -41,7 +41,7 @@ struct VoiceSettingsView: View {
             HStack {
                 Label(title, systemImage: icon)
                 Spacer()
-                Text(connected ? "Connected" : "Set Up")
+                Text(connected ? "接続済み" : "設定する")
                     .font(.caption)
                     .foregroundColor(connected ? .green : .orange)
             }
@@ -54,8 +54,8 @@ struct VoiceSettingsView: View {
             Section {
                 Toggle(isOn: $settingsManager.settings.wakeWordEnabled) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Enable Wake Word")
-                        Text("Only listen after wake phrase")
+                        Text("声で呼び出す")
+                        Text("呼び方を言ったときだけ聞き取ります")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -65,12 +65,12 @@ struct VoiceSettingsView: View {
                     LabeledContent("呼び方", value: settingsManager.settings.activeWakePhrases.map(\.text).joined(separator: "、"))
                 }
             } header: {
-                Text("Wake Word")
+                Text("呼び出し")
             } footer: {
                 if settingsManager.settings.wakeWordEnabled {
-                    Text("Say \"\(settingsManager.settings.wakeWord)\" to activate the assistant. This protects your privacy by only listening after the wake phrase.")
+                    Text("「\(settingsManager.settings.wakeWord)」と呼ぶと始まります。呼ぶまでは、話した内容をAIに送りません。")
                 } else {
-                    Text("Wake word is disabled. The app will always be listening when active (Gemini Live mode behavior).")
+                    Text("オフの間は、会話を始めるとずっと聞き取ります。")
                 }
             }
 
@@ -78,51 +78,51 @@ struct VoiceSettingsView: View {
             Section {
                 Toggle(isOn: $settingsManager.settings.preferGlassesMic) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Use Glasses Mic")
-                        Text("Listen through the glasses when worn")
+                        Text("メガネのマイクを使う")
+                        Text("メガネをかけているときに使います")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
                 }
             } header: {
-                Text("Microphone")
+                Text("マイク")
             } footer: {
-                Text("When on, voice input uses the glasses' Bluetooth microphone for true hands-free use, and falls back to the phone mic automatically when the glasses aren't the audio device. Uses more battery. Turn off to always use the phone mic.")
+                Text("オンにすると、メガネのマイクで話せます。メガネがつながっていないときは、自動でiPhoneのマイクになります。電池は少し多く使います。")
             }
 
             // Meeting Notes Section
             Section {
                 Toggle("音声ファイルも残す", isOn: $settingsManager.settings.saveMeetingAudio)
-                Picker("Language", selection: $settingsManager.settings.meetingLanguage) {
+                Picker("言葉", selection: $settingsManager.settings.meetingLanguage) {
                     ForEach(MeetingLanguage.options) { Text($0.name).tag($0.id) }
                 }
-                Picker("Microphone", selection: $settingsManager.settings.meetingMicSource) {
+                Picker("マイク", selection: $settingsManager.settings.meetingMicSource) {
                     ForEach(MeetingMicSource.allCases) { Text($0.displayName).tag($0) }
                 }
             } header: {
-                Text("Meeting Notes")
+                Text("録音と文字起こし")
             } footer: {
-                Text("Say \"Ok Vision, start taking notes\" or tap the notes button on the main screen. The phone mic hears the whole room, so put the phone on the table. The glasses mic mostly hears you, and isn't used while the glasses camera is streaming. Audio and transcription stay on the phone; Hindi and the other Indian languages download a speech model the first time (iOS 26 or later). Pick Hinglish for meetings that switch between languages. The summary is written by your AI backend: Apple Intelligence and Local (MLX) keep it on the phone. Grok, Gemini and OpenAI receive the transcript text — with an OpenAI API key that's the server set as its base URL, with ChatGPT sign-in it's OpenAI (chatgpt.com) — even if that request fails and Apple Intelligence writes the notes instead. Hermes and OpenClaw never receive it: Apple Intelligence writes their summaries, and without Apple Intelligence there's no summary (the transcript is still saved). The spoken recap uses your Speech Engine, so a cloud voice (Grok, OpenAI) receives the recap text. Apple Intelligence can't write Hindi, so it writes those notes in English.")
+                Text("「OKビジョン、録音を始めて」と言うか、最初の画面の録音ボタンで始まります。\n\n文字起こしはiPhoneの中で行います。要約を作るときは、文字が使っているAI（ChatGPTなど）に送られます。Apple IntelligenceかiPhoneの中のAIなら、外に送りません。HermesとOpenClawを選んでいるときは、Apple Intelligenceが要約します。使っているAIが失敗したときも、Apple Intelligenceで作り直します。")
             }
 
             // Conversation Section
             Section {
-                Picker("Auto-End Timeout", selection: $settingsManager.settings.conversationTimeout) {
-                    Text("15 seconds").tag(TimeInterval(15))
-                    Text("30 seconds").tag(TimeInterval(30))
-                    Text("1 minute").tag(TimeInterval(60))
-                    Text("2 minutes").tag(TimeInterval(120))
-                    Text("Never").tag(TimeInterval(0))
+                Picker("話さないと終わるまでの時間", selection: $settingsManager.settings.conversationTimeout) {
+                    Text("15秒").tag(TimeInterval(15))
+                    Text("30秒").tag(TimeInterval(30))
+                    Text("1分").tag(TimeInterval(60))
+                    Text("2分").tag(TimeInterval(120))
+                    Text("終わらない").tag(TimeInterval(0))
                 }
             } header: {
-                Text("Conversation")
+                Text("会話")
             } footer: {
-                Text("Automatically end the conversation after this period of silence.")
+                Text("この時間だまっていると、会話が自動で終わります。")
             }
 
             // TTS Voice Section
             Section {
-                Picker("Speech Engine", selection: $settingsManager.settings.ttsEngine) {
+                Picker("読み上げの種類", selection: $settingsManager.settings.ttsEngine) {
                     ForEach(TTSEngineType.allCases) { engine in
                         Text(engine.displayName).tag(engine)
                     }
@@ -140,16 +140,16 @@ struct VoiceSettingsView: View {
                         VoiceSelectionView()
                     } label: {
                         HStack {
-                            Text("Apple Voice")
+                            Text("Appleの声")
                             Spacer()
                             Text(selectedVoiceName).foregroundColor(.secondary)
                         }
                     }
                 case .kokoro:
-                    voiceRow("Kokoro Voice", value: settingsManager.settings.kokoroVoice) {
+                    voiceRow("Kokoroの声", value: settingsManager.settings.kokoroVoice) {
                         NeuralVoiceListView(
                             engine: .kokoro,
-                            title: "Kokoro Voice",
+                            title: "Kokoroの声",
                             selection: $settingsManager.settings.kokoroVoice,
                             voices: KokoroTTSService.voices.map { CloudVoice(id: $0, name: $0, gender: "") },
                             preview: { await KokoroTTSService.shared.speak(NeuralVoiceListView.sampleText, voice: $0) }
@@ -159,52 +159,52 @@ struct VoiceSettingsView: View {
                         KokoroSettingsView()
                     } label: {
                         HStack {
-                            Label("Kokoro Model", systemImage: "waveform")
+                            Label("Kokoroのダウンロード", systemImage: "waveform")
                             Spacer()
-                            Text(KokoroTTSService.shared.isModelReady ? "Ready" : "Download")
+                            Text(KokoroTTSService.shared.isModelReady ? "使えます" : "ダウンロード")
                                 .font(.caption)
                                 .foregroundColor(KokoroTTSService.shared.isModelReady ? .green : .orange)
                         }
                     }
                 case .grok:
-                    voiceRow("Grok Voice", value: settingsManager.settings.grokVoice.capitalized) {
+                    voiceRow("Grokの声", value: settingsManager.settings.grokVoice.capitalized) {
                         NeuralVoiceListView(
                             engine: .grok,
-                            title: "Grok Voice",
+                            title: "Grokの声",
                             selection: $settingsManager.settings.grokVoice,
                             loadVoices: { try await CloudTTSService.fetchGrokVoices() },
                             preview: { await CloudTTSService.grok.speak(NeuralVoiceListView.sampleText, voice: $0) }
                         )
                     }
-                    accountRow("Grok Account", icon: "bolt", connected: settingsManager.settings.isGrokConfigured) {
+                    accountRow("Grokのアカウント", icon: "bolt", connected: settingsManager.settings.isGrokConfigured) {
                         GrokSettingsView()
                     }
                 case .openAI:
-                    voiceRow("OpenAI Voice", value: settingsManager.settings.openAITTSVoice.capitalized) {
+                    voiceRow("OpenAIの声", value: settingsManager.settings.openAITTSVoice.capitalized) {
                         NeuralVoiceListView(
                             engine: .openAI,
-                            title: "OpenAI Voice",
+                            title: "OpenAIの声",
                             selection: $settingsManager.settings.openAITTSVoice,
                             voices: CloudTTSService.openAIVoices,
                             preview: { await CloudTTSService.openAI.speak(NeuralVoiceListView.sampleText, voice: $0) }
                         )
                     }
-                    accountRow("OpenAI API Key", icon: "key", connected: settingsManager.settings.isOpenAIAPIAvailable) {
+                    accountRow("OpenAIのAPIキー", icon: "key", connected: settingsManager.settings.isOpenAIAPIAvailable) {
                         OpenAISettingsView()
                     }
                 }
             } header: {
-                Text("Output Voice")
+                Text("AIの声")
             } footer: {
                 switch settingsManager.settings.ttsEngine {
                 case .kokoro:
-                    Text("Kokoro is a natural, on-device neural voice — private and offline. Download its model (~600 MB) under Kokoro Model, then it runs entirely on-device.")
+                    Text("iPhoneの中で動く自然な声です。先に「Kokoroのダウンロード」（約600MB）が必要です。")
                 case .grok:
-                    Text("Grok is xAI's natural cloud voice. It uses your Grok sign-in (SuperGrok or API key), follows the language of each reply, and needs an internet connection. Replies are sent to xAI to be spoken.")
+                    Text("Grokの自然な声です。Grokのサインインかキーと、ネット接続が必要です。返事の文字はxAIに送られます。")
                 case .openAI:
-                    Text("OpenAI's natural cloud voice (\(CloudTTSService.openAITTSModel)). It needs an OpenAI API key with credits — a ChatGPT subscription doesn't cover speech. Replies are sent to OpenAI to be spoken.")
+                    Text("OpenAIの自然な声です。有料のAPIキーが必要で、ChatGPTの契約では使えません。返事の文字はOpenAIに送られます。")
                 case .appleSystem:
-                    Text("Apple's built-in system voice. For higher quality, download a Premium/Enhanced voice in iOS Settings → Accessibility → Spoken Content.")
+                    Text("無料で使えるiPhoneの声です。もっと自然にするには、iPhoneの設定 → アクセシビリティ →「読み上げコンテンツ」で、プレミアムか拡張の声を追加してください。")
                 }
             }
 
@@ -212,20 +212,20 @@ struct VoiceSettingsView: View {
             Section {
                 Toggle(isOn: $settingsManager.settings.playActivationSound) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Activation Sound")
-                        Text("Play chime on wake word")
+                        Text("合図の音")
+                        Text("呼び出せたときに音を鳴らします")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
                 }
             } header: {
-                Text("Feedback")
+                Text("合図")
             }
 
             // Info Section
             Section {
                 HStack {
-                    Text("Supported Phrases")
+                    Text("話しかけ方の例")
                     Spacer()
                 }
 
@@ -241,12 +241,12 @@ struct VoiceSettingsView: View {
                 }
                 .padding(.vertical, 4)
             } header: {
-                Text("Examples")
+                Text("例")
             } footer: {
-                Text("The wake word detection is flexible and will recognize variations like \"OK Vision\" or \"Okay Vision\".")
+                Text("少し言い方が違っても聞き取ります。")
             }
         }
-        .navigationTitle("Voice Control")
+        .navigationTitle("声と読み上げ")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -255,10 +255,10 @@ struct VoiceSettingsView: View {
     private var samplePhrases: [String] {
         let wake = settingsManager.settings.wakeWord
         return [
-            "\(wake), what's the weather?",
-            "\(wake), take a photo",
-            "\(wake), remind me to...",
-            "\(wake), search for..."
+            "\(wake)、今日の天気は？",
+            "\(wake)、写真を撮って",
+            "\(wake)、これは何？",
+            "\(wake)、録音を始めて"
         ]
     }
 }

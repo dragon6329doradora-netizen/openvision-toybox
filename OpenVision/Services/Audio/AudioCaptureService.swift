@@ -212,8 +212,8 @@ enum AudioCaptureError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .engineCreationFailed: return "Failed to create audio engine"
-        case .inputNodeUnavailable: return "Audio input node unavailable"
+        case .engineCreationFailed: return "音の機能を準備できませんでした"
+        case .inputNodeUnavailable: return "マイクを使えません"
         }
     }
 }

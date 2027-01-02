@@ -27,7 +27,7 @@ struct SettingsView: View {
                         AIBackendSettingsView()
                     } label: {
                         HStack {
-                            Label("AI Backend", systemImage: "cpu")
+                            Label("使うAI", systemImage: "cpu")
                             Spacer()
                             Text(settingsManager.settings.aiBackend.displayName)
                                 .foregroundColor(.secondary)
@@ -42,7 +42,7 @@ struct SettingsView: View {
                         WebSearchSettingsView()
                     } label: {
                         HStack {
-                            Label("Web Search", systemImage: "magnifyingglass")
+                            Label("ウェブ検索", systemImage: "magnifyingglass")
                             Spacer()
                             Text(webSearchSummary)
                                 .font(.caption)
@@ -55,14 +55,14 @@ struct SettingsView: View {
                         NavigationLink {
                             AdditionalInstructionsView()
                         } label: {
-                            Label("Custom Instructions", systemImage: "text.quote")
+                            Label("AIへのお願い（話し方など）", systemImage: "text.quote")
                         }
 
                         NavigationLink {
                             MemoriesView()
                         } label: {
                             HStack {
-                                Label("Memories", systemImage: "brain")
+                                Label("AIに覚えてもらうこと", systemImage: "brain")
                                 Spacer()
                                 Text("\(settingsManager.settings.memories.count)")
                                     .foregroundColor(.secondary)
@@ -79,7 +79,7 @@ struct SettingsView: View {
                         GlassesSettingsView()
                     } label: {
                         HStack {
-                            Label("Glasses", systemImage: "eyeglasses")
+                            Label("メガネ", systemImage: "eyeglasses")
                             Spacer()
                             if glassesManager.isRegistered {
                                 Image(systemName: "checkmark.circle.fill")
@@ -91,7 +91,7 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("Hardware")
+                    Text("機器")
                 }
 
                 // Voice Section
@@ -100,19 +100,19 @@ struct SettingsView: View {
                         VoiceSettingsView()
                     } label: {
                         HStack {
-                            Label("Voice Control", systemImage: "mic.fill")
+                            Label("声と読み上げ", systemImage: "mic.fill")
                             Spacer()
                             if settingsManager.settings.wakeWordEnabled {
                                 Text(settingsManager.settings.wakeWord)
                                     .foregroundColor(.secondary)
                             } else {
-                                Text("Off")
+                                Text("オフ")
                                     .foregroundColor(.secondary)
                             }
                         }
                     }
                 } header: {
-                    Text("Voice")
+                    Text("会話")
                 }
 
                 // Advanced Section
@@ -120,24 +120,24 @@ struct SettingsView: View {
                     NavigationLink {
                         DocumentsSettingsView()
                     } label: {
-                        Label("My Documents", systemImage: "books.vertical")
+                        Label("資料（説明書など）", systemImage: "books.vertical")
                     }
 
                     NavigationLink {
                         TelemetrySettingsView()
                     } label: {
-                        Label("Telemetry", systemImage: "chart.line.uptrend.xyaxis")
+                        Label("動作の記録（詳しい人向け）", systemImage: "chart.line.uptrend.xyaxis")
                     }
 
                     Toggle(isOn: $settingsManager.settings.autoReconnect) {
-                        Label("Auto-Reconnect", systemImage: "arrow.triangle.2.circlepath")
+                        Label("自動でつなぎ直す", systemImage: "arrow.triangle.2.circlepath")
                     }
 
                     Toggle(isOn: $settingsManager.settings.showTranscripts) {
-                        Label("Show Transcripts", systemImage: "text.bubble")
+                        Label("会話の文字を画面に出す", systemImage: "text.bubble")
                     }
                 } header: {
-                    Text("Advanced")
+                    Text("その他の設定")
                 }
 
                 // About Section
@@ -152,19 +152,19 @@ struct SettingsView: View {
                     }
 
                     Link(destination: URL(string: "https://github.com/rayl15/OpenVision")!) {
-                        Label("GitHub Repository", systemImage: "link")
+                        Label("元になったアプリのページ（英語）", systemImage: "link")
                     }
 
                     Link(destination: URL(string: "https://github.com/openclaw/openclaw")!) {
-                        Label("Get OpenClaw", systemImage: "arrow.up.right.square")
+                        Label("OpenClawのページを開く（英語）", systemImage: "arrow.up.right.square")
                     }
                 } header: {
-                    Text("About")
+                    Text("このアプリについて")
                 } footer: {
-                    Text("OpenVision is open source under the MIT license.")
+                    Text("MITライセンスで公開されているOpenVisionをもとに作っています。")
                 }
             }
-            .navigationTitle("Settings")
+            .navigationTitle("設定")
         }
     }
 

@@ -21,26 +21,26 @@ enum AIBackendType: String, Codable, CaseIterable {
         case .grok: return "Grok"
         case .hermes: return "Hermes"
         case .appleFoundation: return "Apple Intelligence"
-        case .localGemma: return "Local (MLX)"
+        case .localGemma: return "iPhoneの中のAI"
         }
     }
 
     var description: String {
         switch self {
         case .openClaw:
-            return "Wake word activation, 56+ tools, task execution"
+            return "自分のパソコンで動かすAI"
         case .geminiLive:
-            return "Real-time voice + vision, continuous conversation"
+            return "映像を見せながら会話できる"
         case .openAI:
-            return "GPT — cloud text + vision (API key or ChatGPT subscription)"
+            return "ChatGPT。会話と写真（契約のサインインかAPIキー）"
         case .grok:
             return "xAI Grok — cloud text + vision (API key or SuperGrok)"
         case .hermes:
-            return "Your Hermes Agent server — its tools, memory and skills"
+            return "自分のHermesにつなぐ"
         case .appleFoundation:
-            return "On-device Apple model — private, no download (iOS 26+)"
+            return "iPhoneに入っているAppleのAI。無料"
         case .localGemma:
-            return "On-device Gemma 4 — private, offline, no API cost"
+            return "iPhoneに入れて使うAI。無料、ネットなしでも動く"
         }
     }
 
@@ -66,15 +66,15 @@ enum OpenAIAuthMode: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var displayName: String {
         switch self {
-        case .apiKey: return "API Key"
-        case .chatGPTSubscription: return "ChatGPT Subscription"
+        case .apiKey: return "APIキー"
+        case .chatGPTSubscription: return "ChatGPTの契約で使う"
         }
     }
     /// The trade-off, shown where the choice is made.
     var summary: String {
         switch self {
-        case .apiKey: return "Pay per use. Works with live video and OpenAI-compatible services."
-        case .chatGPTSubscription: return "Use your Plus or Pro plan. Text and photos; no live video."
+        case .apiKey: return "使った分だけ料金がかかります。映像の会話もできます。"
+        case .chatGPTSubscription: return "PlusかProの契約で使えます。会話と写真だけで、映像の会話はできません。"
         }
     }
     var icon: String {
@@ -94,15 +94,15 @@ enum GrokAuthMode: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var displayName: String {
         switch self {
-        case .apiKey: return "API Key"
-        case .superGrok: return "SuperGrok Subscription"
+        case .apiKey: return "APIキー"
+        case .superGrok: return "SuperGrokの契約で使う"
         }
     }
     /// The trade-off, shown where the choice is made.
     var summary: String {
         switch self {
-        case .apiKey: return "Pay per use with xAI API credits."
-        case .superGrok: return "Use your SuperGrok plan. Text and photos."
+        case .apiKey: return "使った分だけ料金がかかります。"
+        case .superGrok: return "SuperGrokの契約で使えます。会話と写真ができます。"
         }
     }
     var icon: String {
@@ -122,15 +122,15 @@ enum HermesAuthMode: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var displayName: String {
         switch self {
-        case .apiKey: return "API Key"
-        case .password: return "Username & Password"
+        case .apiKey: return "APIキー"
+        case .password: return "名前とパスワード"
         }
     }
     /// The trade-off, shown where the choice is made.
     var summary: String {
         switch self {
-        case .apiKey: return "Hermes' API server. Stable and documented."
-        case .password: return "Sign in like the web UI. Uses the Desktop app's protocol, which can change between Hermes versions."
+        case .apiKey: return "HermesのAPIにつなぎます。安定しています。"
+        case .password: return "Hermesの画面と同じようにサインインします。Hermesの更新で使えなくなることがあります。"
         }
     }
     var icon: String {
@@ -150,10 +150,10 @@ enum TTSEngineType: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var displayName: String {
         switch self {
-        case .appleSystem: return "Apple (system voice)"
-        case .kokoro: return "Kokoro (natural, on-device)"
-        case .grok: return "Grok (natural, cloud)"
-        case .openAI: return "OpenAI (natural, cloud)"
+        case .appleSystem: return "Apple（無料・iPhoneの声）"
+        case .kokoro: return "Kokoro（無料・要ダウンロード）"
+        case .grok: return "Grok（自然な声・要契約）"
+        case .openAI: return "OpenAI（自然な声・有料）"
         }
     }
 }
@@ -443,6 +443,6 @@ struct AppSettings: Codable, Equatable {
     /// (Qwen / Gemma / Bonsai / …) instead of a fixed name, so the main-screen pill is accurate.
     var backendDisplayName: String {
         guard aiBackend == .localGemma else { return aiBackend.displayName }
-        return "Local · \(GemmaLocalModel.from(modelId: localGemmaModelId).displayName)"
+        return "iPhoneの中のAI・\(GemmaLocalModel.from(modelId: localGemmaModelId).displayName)"
     }
 }

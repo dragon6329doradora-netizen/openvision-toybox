@@ -890,9 +890,9 @@ enum VoiceCommandError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notAuthorized: return "Speech recognition not authorized"
-        case .audioEngineUnavailable: return "Audio engine unavailable"
-        case .requestCreationFailed: return "Failed to create speech recognition request"
+        case .notAuthorized: return "音声認識が許可されていません。iPhoneの設定で許可してください"
+        case .audioEngineUnavailable: return "音の機能を使えません"
+        case .requestCreationFailed: return "音声認識を始められませんでした"
         }
     }
 }

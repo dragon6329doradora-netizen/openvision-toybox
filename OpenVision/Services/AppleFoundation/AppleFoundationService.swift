@@ -76,22 +76,22 @@ final class AppleFoundationService: ObservableObject, LocalTextLLM {
             case .unavailable(let reason):
                 switch reason {
                 case .deviceNotEligible:
-                    return "This device doesn't support Apple Intelligence."
+                    return "このiPhoneはApple Intelligenceに対応していません。"
                 case .appleIntelligenceNotEnabled:
-                    return "Turn on Apple Intelligence in Settings → Apple Intelligence & Siri."
+                    return "iPhoneの設定 →「Apple IntelligenceとSiri」でオンにしてください。"
                 case .modelNotReady:
-                    return "Apple Intelligence is still downloading — try again shortly."
+                    return "Apple Intelligenceを準備中です。少し待ってください。"
                 @unknown default:
-                    return "Apple Intelligence is unavailable right now."
+                    return "Apple Intelligenceは今使えません。"
                 }
             @unknown default:
-                return "Apple Intelligence is unavailable right now."
+                return "Apple Intelligenceは今使えません。"
             }
         } else {
-            return "Apple Intelligence requires iOS 26 or later."
+            return "Apple IntelligenceにはiOS 26以降が必要です。"
         }
         #else
-        return "This build was compiled without Apple Intelligence support."
+        return "この版ではApple Intelligenceを使えません。"
         #endif
     }
 

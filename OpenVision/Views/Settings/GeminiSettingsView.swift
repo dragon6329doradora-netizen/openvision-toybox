@@ -21,21 +21,21 @@ struct GeminiSettingsView: View {
             // API Key
             Section {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("API Key")
+                    Text("APIキー")
                         .font(.caption)
                         .foregroundColor(.secondary)
-                    SecureField("Your Gemini API key", text: $apiKey)
+                    SecureField("GeminiのAPIキーを入れる", text: $apiKey)
                         .autocapitalization(.none)
                         .autocorrectionDisabled()
                 }
             } header: {
-                Text("Authentication")
+                Text("ログイン情報")
             } footer: {
                 if apiKey.isEmpty {
                     HStack(spacing: 4) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundColor(.orange)
-                        Text("Required for Gemini Live mode")
+                        Text("Geminiを使うには必要です")
                             .foregroundColor(.orange)
                     }
                     .font(.caption)
@@ -43,7 +43,7 @@ struct GeminiSettingsView: View {
                     HStack(spacing: 4) {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundColor(.green)
-                        Text("API key configured")
+                        Text("APIキーは設定済みです")
                             .foregroundColor(.green)
                     }
                     .font(.caption)
@@ -52,22 +52,22 @@ struct GeminiSettingsView: View {
 
             // Video Settings
             Section {
-                Picker("Video Frame Rate", selection: $videoFPS) {
-                    Text("1 FPS (Recommended)").tag(1)
-                    Text("2 FPS").tag(2)
-                    Text("5 FPS").tag(5)
+                Picker("映像のなめらかさ", selection: $videoFPS) {
+                    Text("1秒に1枚（おすすめ）").tag(1)
+                    Text("1秒に2枚").tag(2)
+                    Text("1秒に5枚").tag(5)
                 }
             } header: {
-                Text("Video Streaming")
+                Text("映像")
             } footer: {
-                Text("Higher frame rates use more bandwidth and API quota. 1 FPS is recommended for most use cases.")
+                Text("増やすと、通信量と無料枠を多く使います。普段は1秒に1枚で十分です。")
             }
 
             // Help
             Section {
                 Link(destination: URL(string: "https://aistudio.google.com/app/apikey")!) {
                     HStack {
-                        Text("Get API Key")
+                        Text("APIキーを取るページを開く")
                         Spacer()
                         Image(systemName: "arrow.up.right.square")
                             .foregroundColor(.secondary)
@@ -76,40 +76,40 @@ struct GeminiSettingsView: View {
 
                 Link(destination: URL(string: "https://ai.google.dev/gemini-api/docs/live-api")!) {
                     HStack {
-                        Text("Gemini Live Documentation")
+                        Text("Gemini Liveの説明（英語）")
                         Spacer()
                         Image(systemName: "arrow.up.right.square")
                             .foregroundColor(.secondary)
                     }
                 }
             } header: {
-                Text("Help")
+                Text("ヘルプ")
             } footer: {
-                Text("Gemini Live provides real-time voice and vision AI with native audio responses.")
+                Text("映像を見せながら、声で会話できるAIです。APIキーには無料の範囲があります。")
             }
 
             // Info
             Section {
                 HStack {
-                    Text("Input Audio")
+                    Text("マイクの音")
                     Spacer()
                     Text("16kHz PCM")
                         .foregroundColor(.secondary)
                 }
                 HStack {
-                    Text("Output Audio")
+                    Text("AIの音")
                     Spacer()
                     Text("24kHz PCM")
                         .foregroundColor(.secondary)
                 }
                 HStack {
-                    Text("Video Format")
+                    Text("映像の形式")
                     Spacer()
-                    Text("JPEG @ \(videoFPS) FPS")
+                    Text("JPEG・1秒に\(videoFPS)枚")
                         .foregroundColor(.secondary)
                 }
             } header: {
-                Text("Technical Details")
+                Text("技術的な情報")
             }
         }
         .navigationTitle("Gemini Live")
@@ -123,7 +123,7 @@ struct GeminiSettingsView: View {
         }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
+                Button("保存") {
                     saveSettings()
                     dismiss()
                 }

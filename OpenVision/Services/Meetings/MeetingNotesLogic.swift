@@ -290,7 +290,7 @@ enum MeetingNotesLogic {
         if JapaneseVoice.containsJapanese(s.overview + s.title) {
             if let first = TextChunking.sentences(s.overview).first { parts.append(first) }
             parts.append("決まったことは\(s.decisions.count)件、やることは\(s.actionItems.count)件です。")
-            parts.append("全文はMeetingsタブにあります。")
+            parts.append("全文は「録音」の画面にあります。")
             return parts.joined(separator: " ")
         }
         // The voices speak English; a summary in Devanagari or another script would come out as

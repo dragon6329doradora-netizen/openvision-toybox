@@ -13,7 +13,7 @@ enum MeetingSummarizer {
 
         var errorDescription: String? {
             switch self {
-            case .emptyTranscript: return "Nothing was transcribed."
+            case .emptyTranscript: return "聞き取れた言葉がありませんでした。"
             case .noModel(let why): return why
             }
         }
@@ -50,7 +50,7 @@ enum MeetingSummarizer {
             }
         }
         throw lastError ?? SummaryError.noModel(
-            "\(current.backendType.displayName) can't write summaries and Apple Intelligence isn't available. Pick another AI backend, then tap Summarise.")
+            "\(current.backendType.displayName)では要約を作れません。別のAIを選んでから「要約を作る」を押してください。")
     }
 
     /// nil when the backend doesn't support one-off text.

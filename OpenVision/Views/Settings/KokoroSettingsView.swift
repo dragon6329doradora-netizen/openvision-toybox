@@ -19,36 +19,36 @@ struct KokoroSettingsView: View {
                 HStack {
                     Image(systemName: kokoro.isModelReady ? "checkmark.seal.fill" : "arrow.down.circle")
                         .foregroundStyle(kokoro.isModelReady ? .green : .orange)
-                    Text(kokoro.isModelReady ? "Model ready" : "Not downloaded")
+                    Text(kokoro.isModelReady ? "使えます" : "まだダウンロードしていません")
                         .foregroundStyle(kokoro.isModelReady ? .green : .primary)
                 }
             } header: {
-                Text("Status")
+                Text("状態")
             } footer: {
-                Text("Kokoro-82M is a natural on-device neural voice running via Apple MLX — private and offline once downloaded (~600 MB). Best paired with the Apple Intelligence backend, or when the local Gemma model isn't loaded, to leave memory headroom.")
+                Text("iPhoneの中で動く自然な声です。約600MBをダウンロードすると、ネットがなくても使えます。iPhoneの中で動くAIと同時に使うと、メモリが足りなくなることがあります。")
             }
 
             Section {
                 if isDownloading {
                     VStack(alignment: .leading, spacing: 8) {
                         ProgressView(value: kokoro.downloadProgress)
-                        Text("Downloading… \(Int(kokoro.downloadProgress * 100))%")
+                        Text("ダウンロード中… \(Int(kokoro.downloadProgress * 100))%")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 } else {
                     Button {
                         download()
                     } label: {
-                        Label(kokoro.isModelReady ? "Re-download Model" : "Download Model", systemImage: "arrow.down.circle")
+                        Label(kokoro.isModelReady ? "もう一度ダウンロード" : "ダウンロード", systemImage: "arrow.down.circle")
                     }
                 }
                 if let downloadError {
                     Text(downloadError).font(.caption).foregroundStyle(.red)
                 }
             } header: {
-                Text("Model")
+                Text("モデル（AIの種類）")
             } footer: {
-                Text("Keep the app open during download and use Wi-Fi. Voices download automatically the first time you use them.")
+                Text("Wi-Fiで、アプリを開いたまま待ってください。それぞれの声は、初めて使うときに自動でダウンロードされます。")
             }
 
             if modelSizeBytes > 0 && !isDownloading {
@@ -58,17 +58,17 @@ struct KokoroSettingsView: View {
                         modelSizeBytes = 0
                     } label: {
                         HStack {
-                            Label("Delete Kokoro Model", systemImage: "trash")
+                            Label("Kokoroを削除", systemImage: "trash")
                             Spacer()
                             Text(sizeText).font(.caption).foregroundStyle(.secondary)
                         }
                     }
                 } footer: {
-                    Text("Removes the model and downloaded voices to free storage. You can re-download anytime.")
+                    Text("ダウンロードした声を消して容量を空けます。あとで入れ直せます。")
                 }
             }
         }
-        .navigationTitle("Kokoro Voice")
+        .navigationTitle("Kokoroの声")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { modelSizeBytes = KokoroTTSService.downloadedSizeBytes() }
     }

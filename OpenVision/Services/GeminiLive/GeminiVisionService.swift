@@ -457,13 +457,13 @@ enum GeminiVisionError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notConfigured: return "Gemini API key not configured"
-        case .notConnected: return "Not connected to Gemini"
-        case .connectionTimeout: return "Connection timed out"
-        case .setupFailed: return "Failed to setup Gemini session"
-        case .disconnected: return "Disconnected from Gemini"
-        case .queryInProgress: return "A query is already in progress"
-        case .queryTimeout: return "Query timed out"
+        case .notConfigured: return "GeminiのAPIキーが設定されていません"
+        case .notConnected: return "Geminiにつながっていません"
+        case .connectionTimeout: return "接続に時間がかかりすぎました"
+        case .setupFailed: return "Geminiの準備ができませんでした"
+        case .disconnected: return "Geminiとの接続が切れました"
+        case .queryInProgress: return "前の質問に答えている途中です"
+        case .queryTimeout: return "返事に時間がかかりすぎました"
         }
     }
 }

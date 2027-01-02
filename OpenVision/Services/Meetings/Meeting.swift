@@ -44,7 +44,7 @@ struct Meeting: Codable, Identifiable, Equatable {
     /// The summary's title, or a dated fallback.
     var title: String {
         if let t = summary?.title, !t.isEmpty { return t }
-        return "Meeting, " + startedAt.formatted(date: .abbreviated, time: .shortened)
+        return "録音 " + startedAt.formatted(date: .abbreviated, time: .shortened)
     }
 
     /// The whole transcript as plain text, one segment per line.
@@ -112,13 +112,13 @@ enum MeetingLanguage {
     static let mixedIndia = "mul_IN"
 
     static let options: [Option] = [
-        Option(id: automatic, name: "Phone language"),
+        Option(id: automatic, name: "iPhoneの言葉"),
         Option(id: "ja_JP", name: "日本語"),
-        Option(id: "en_IN", name: "English (India)"),
-        Option(id: "en_US", name: "English (US)"),
-        Option(id: "en_GB", name: "English (UK)"),
+        Option(id: "en_IN", name: "英語（インド）"),
+        Option(id: "en_US", name: "英語（アメリカ）"),
+        Option(id: "en_GB", name: "英語（イギリス）"),
         Option(id: "hi_IN", name: "हिन्दी Hindi"),
-        Option(id: mixedIndia, name: "Hinglish / mixed Indian languages"),
+        Option(id: mixedIndia, name: "インドの言葉が混ざった会話"),
         Option(id: "bn_IN", name: "বাংলা Bengali"),
         Option(id: "mr_IN", name: "मराठी Marathi"),
         Option(id: "gu_IN", name: "ગુજરાતી Gujarati"),

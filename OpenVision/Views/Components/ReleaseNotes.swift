@@ -11,6 +11,9 @@ struct ReleaseNote: Identifiable {
     var id: String { version }
 
     static let all = [
+        ReleaseNote(version: "2.17.0", date: "2027-01-02", changes: [
+            "画面とお知らせを日本語にしました",
+        ]),
         ReleaseNote(version: "2.16.0", date: "2027-01-02", changes: [
             "メガネのボタンごとに、することと使うAIを選べます",
             "呼び方をいくつも登録でき、呼び方ごとに使うAIを決められます",

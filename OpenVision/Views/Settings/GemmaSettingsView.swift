@@ -39,16 +39,16 @@ struct GemmaSettingsView: View {
                     }
                 }
             } header: {
-                Text("Model")
+                Text("モデル（AIの種類）")
             } footer: {
-                Text("Runs entirely on-device via Apple MLX. Requires iOS 18+ and a physical device — no API key, no cloud, works offline. Tap a downloaded model to make it active.\n\nRule of thumb: smaller = faster but forgetful; bigger = better follow-ups and memory. Gemma 4 E2B is best at voice commands; Qwen 3.5 0.8B is the lightest for photos and live video.")
+                Text("iPhoneの中だけで動くAIです。無料で、ネットがなくても使えます。ダウンロードしたものを押すと、使うAIになります。\n\n小さいほど早く、大きいほど賢くなります。容量を多く使うので、使わないなら何もしなくて大丈夫です。")
             }
 
             Section {
                 if isDownloading {
                     VStack(alignment: .leading, spacing: 8) {
                         ProgressView(value: gemma.downloadProgress)
-                        Text("Downloading… \(Int(gemma.downloadProgress * 100))%")
+                        Text("ダウンロード中… \(Int(gemma.downloadProgress * 100))%")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -57,7 +57,7 @@ struct GemmaSettingsView: View {
                         download()
                     } label: {
                         Label(
-                            selectedIsDownloaded ? "Re-download Model" : "Download \(selectedModel.displayName)",
+                            selectedIsDownloaded ? "もう一度ダウンロード" : "\(selectedModel.displayName)をダウンロード",
                             systemImage: "arrow.down.circle"
                         )
                     }
@@ -69,13 +69,13 @@ struct GemmaSettingsView: View {
                         .foregroundStyle(.red)
                 }
             } header: {
-                Text("Download")
+                Text("ダウンロード")
             } footer: {
                 if selectedIsDownloaded {
-                    Label("\(selectedModel.displayName) is ready.", systemImage: "checkmark.seal.fill")
+                    Label("\(selectedModel.displayName)を使えます。", systemImage: "checkmark.seal.fill")
                         .foregroundStyle(.green)
                 } else {
-                    Text("The first download is several GB — keep the app open and use Wi-Fi.")
+                    Text("数GBあります。Wi-Fiで、アプリを開いたまま待ってください。")
                 }
             }
 
@@ -87,7 +87,7 @@ struct GemmaSettingsView: View {
                         showDeleteConfirm = true
                     } label: {
                         HStack {
-                            Label(isDeleting ? "Deleting…" : "Delete \(selectedModel.displayName)", systemImage: "trash")
+                            Label(isDeleting ? "削除中…" : "\(selectedModel.displayName)を削除", systemImage: "trash")
                             Spacer()
                             Text(sizeText).font(.caption).foregroundStyle(.secondary)
                         }
@@ -95,25 +95,25 @@ struct GemmaSettingsView: View {
                     .disabled(isDeleting)
                 } footer: {
                     Text(selectedIsDownloaded
-                         ? "Removes \(sizeText) of model data from your phone (only this model). You can download it again anytime."
-                         : "Removes \(sizeText) of incomplete download data for this model.")
+                         ? "このAIのデータ（\(sizeText)）をiPhoneから消します。あとで入れ直せます。"
+                         : "途中までのデータ（\(sizeText)）を消します。")
                 }
             }
         }
-        .navigationTitle("Local Models")
+        .navigationTitle("iPhoneの中で動くAI")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             selectedModel = GemmaLocalModel.from(modelId: settingsManager.settings.localGemmaModelId)
             refreshSizes()
             Task.detached { GemmaLocalService.debugDumpHubCache() }
         }
-        .alert("Delete \(selectedModel.displayName)?", isPresented: $showDeleteConfirm) {
-            Button("Delete", role: .destructive) { deleteModel() }
-            Button("Cancel", role: .cancel) {}
+        .alert("\(selectedModel.displayName)を削除しますか？", isPresented: $showDeleteConfirm) {
+            Button("削除", role: .destructive) { deleteModel() }
+            Button("キャンセル", role: .cancel) {}
         } message: {
             Text(selectedSizeBytes > 0
-                 ? "This frees up \(sizeText) of storage. You can re-download it anytime."
-                 : "You can re-download it anytime.")
+                 ? "\(sizeText)の容量が空きます。あとで入れ直せます。"
+                 : "あとで入れ直せます。")
         }
     }
 
@@ -126,7 +126,7 @@ struct GemmaSettingsView: View {
                     Text(model.displayName)
                         .foregroundStyle(.primary)
                     if model.modelId == activeModelId {
-                        Text("ACTIVE")
+                        Text("使用中")
                             .font(.caption2).fontWeight(.bold)
                             .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(Capsule().fill(Theme.accent.opacity(0.2)))
@@ -137,11 +137,11 @@ struct GemmaSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if downloaded {
-                    Text("Downloaded • \(ByteCountFormatter.string(fromByteCount: sizes[model.modelId] ?? 0, countStyle: .file))")
+                    Text("ダウンロード済み・\(ByteCountFormatter.string(fromByteCount: sizes[model.modelId] ?? 0, countStyle: .file))")
                         .font(.caption2)
                         .foregroundStyle(.green)
                 } else if (sizes[model.modelId] ?? 0) > 0 {
-                    Text("Incomplete — download again")
+                    Text("途中で止まっています。もう一度ダウンロードしてください")
                         .font(.caption2)
                         .foregroundStyle(.orange)
                 }

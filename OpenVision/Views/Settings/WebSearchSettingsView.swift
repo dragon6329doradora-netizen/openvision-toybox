@@ -15,44 +15,44 @@ struct WebSearchSettingsView: View {
         Form {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Tavily API Key")
+                    Text("TavilyのAPIキー")
                         .font(.caption).foregroundColor(.secondary)
                     SecureField("tvly-…", text: $apiKey)
                         .autocapitalization(.none)
                         .autocorrectionDisabled()
                 }
             } header: {
-                Text("Tavily (recommended)")
+                Text("Tavily（おすすめ）")
             } footer: {
                 if apiKey.trimmingCharacters(in: .whitespaces).isEmpty {
                     Label(keenableEnabled
-                          ? "No key — web search uses Keenable, then DuckDuckGo if Keenable has no answer."
-                          : "No key — web search falls back to DuckDuckGo, which is weak for live news, prices, and scores.",
+                          ? "キーなし：Keenableで調べ、見つからなければDuckDuckGoを使います。"
+                          : "キーなし：DuckDuckGoで調べます。最新のニュースや値段は苦手です。",
                           systemImage: "info.circle")
                         .font(.caption).foregroundColor(.secondary)
                 } else {
-                    Label("Tavily configured — live web content enabled.", systemImage: "checkmark.circle.fill")
+                    Label("Tavilyは設定済みです。最新の情報を調べられます。", systemImage: "checkmark.circle.fill")
                         .font(.caption).foregroundColor(.green)
                 }
             }
 
             Section {
-                Toggle("Search with Keenable", isOn: $keenableEnabled)
+                Toggle("Keenableで調べる", isOn: $keenableEnabled)
                 if keenableEnabled {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Keenable API Key (optional)")
+                        Text("KeenableのAPIキー（なくても可）")
                             .font(.caption).foregroundColor(.secondary)
-                        SecureField("Leave empty to use it without a key", text: $keenableKey)
+                        SecureField("空のままでも使えます", text: $keenableKey)
                             .autocapitalization(.none)
                             .autocorrectionDisabled()
                     }
                 }
             } header: {
-                Text("Keenable (optional)")
+                Text("Keenable（使わなくても可）")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("When on, your search queries are sent to Keenable (keenable.ai), which logs them. Runs after Tavily and before DuckDuckGo.")
-                    Link("Keenable data policy", destination: URL(string: "https://docs.keenable.ai/data-privacy")!)
+                    Text("オンにすると、調べる言葉がKeenable（keenable.ai）に送られ、記録されます。")
+                    Link("Keenableのデータの扱い（英語）", destination: URL(string: "https://docs.keenable.ai/data-privacy")!)
                 }
                 .font(.caption)
             }
@@ -60,18 +60,18 @@ struct WebSearchSettingsView: View {
             Section {
                 Link(destination: URL(string: "https://app.tavily.com")!) {
                     HStack {
-                        Text("Get a free Tavily key")
+                        Text("Tavilyの無料キーを取るページ")
                         Spacer()
                         Image(systemName: "arrow.up.right.square").foregroundColor(.secondary)
                     }
                 }
             } header: {
-                Text("Help")
+                Text("ヘルプ")
             } footer: {
-                Text("Tavily is a search API built for AI assistants — it returns real, current content (news, prices, scores) rather than just links, which is what lets the model actually answer live questions. The free tier covers everyday use. When set, it's the primary web-search source; DuckDuckGo stays the keyless fallback.")
+                Text("Tavilyは、AI向けの検索サービスです。設定すると、ニュースや値段など最新のことに答えやすくなります。無料の範囲があります。")
             }
         }
-        .navigationTitle("Web Search")
+        .navigationTitle("ウェブ検索")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             apiKey = settingsManager.settings.tavilyAPIKey
@@ -81,7 +81,7 @@ struct WebSearchSettingsView: View {
         .onDisappear { save() }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { save() }
+                Button("保存") { save() }
             }
         }
     }

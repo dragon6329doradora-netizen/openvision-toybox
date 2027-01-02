@@ -71,7 +71,7 @@ struct VoiceAgentView: View {
                 } else if meetingNotes.summarizingID != nil {
                     HStack(spacing: 6) {
                         ProgressView().tint(.white).scaleEffect(0.7)
-                        Text("Writing meeting notes…").font(.caption.bold())
+                        Text("要約を作っています…").font(.caption.bold())
                     }
                     .foregroundColor(.white)
                     .padding(.horizontal, 12)
@@ -156,7 +156,7 @@ struct VoiceAgentView: View {
                                 .scaleEffect(1.5)
                         )
 
-                    Text("LIVE")
+                    Text("映像で会話中")
                         .font(.caption.bold())
                         .foregroundColor(.white)
 
@@ -200,7 +200,7 @@ struct VoiceAgentView: View {
                     .foregroundColor(meetingNotes.isActive ? .orange : .white)
                     .padding(.horizontal, 4)
             }
-            .accessibilityLabel(meetingNotes.isActive ? "Stop meeting notes" : "Start meeting notes")
+            .accessibilityLabel(meetingNotes.isActive ? "録音を止める" : "録音を始める")
 
             // POV recording toggle (glasses video + as-heard audio → Photos).
             if glassesManager.isRegistered {
@@ -212,7 +212,7 @@ struct VoiceAgentView: View {
                         .foregroundColor(viewModel.isRecording ? .red : .white)
                         .padding(.horizontal, 4)
                 }
-                .accessibilityLabel(viewModel.isRecording ? "Stop recording" : "Record point of view")
+                .accessibilityLabel(viewModel.isRecording ? "録画を止める" : "見ている景色を録画する")
             }
 
             // Glasses status
@@ -247,7 +247,7 @@ struct VoiceAgentView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Circle().fill(.orange).frame(width: 8, height: 8)
-                Text("Taking notes").font(.caption.bold())
+                Text("録音中").font(.caption.bold())
                 if let started = meetingNotes.startedAt {
                     TimelineView(.periodic(from: started, by: 1)) { context in
                         Text(MeetingNotesLogic.clock(context.date.timeIntervalSince(started)))
@@ -256,7 +256,7 @@ struct VoiceAgentView: View {
                     }
                 }
                 Spacer()
-                Button("Stop") { viewModel.toggleMeetingNotes() }
+                Button("止める") { viewModel.toggleMeetingNotes() }
                     .font(.caption.bold())
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
@@ -264,7 +264,7 @@ struct VoiceAgentView: View {
             }
             Text(meetingNotes.statusLine
                  ?? (meetingNotes.liveLine.isEmpty
-                     ? "Listening… say \(MeetingNotesLogic.stopHint(localeID: settingsManager.settings.meetingLanguage)) to finish."
+                     ? "聞き取り中… 「録音を止めて」で終わります。"
                      : meetingNotes.liveLine))
                 .font(.caption)
                 .lineLimit(2)
@@ -299,23 +299,23 @@ struct VoiceAgentView: View {
                         Text(settingsManager.settings.backendDisplayName)
                             .font(.headline)
                             .foregroundColor(Theme.heading)
-                        Text("Say \"stop video\" to exit")
+                        Text("「ビデオを止めて」で終わります")
                             .font(.caption)
                             .foregroundColor(Theme.textSecondary)
                     }
                 } else if viewModel.agentState == .idle && settingsManager.settings.wakeWordEnabled {
                     VStack(spacing: 8) {
-                        Text("What can I see?")
+                        Text("何でも聞いてください")
                             .font(.system(size: 30, weight: .bold, design: .rounded))
                             .foregroundColor(Theme.heading)
                         if viewModel.isVoiceReady {
-                            Text("Say \"\(settingsManager.settings.wakeWord)\" or tap the orb")
+                            Text("「\(settingsManager.settings.wakeWord)」と呼ぶか、丸を押してください")
                                 .font(.subheadline)
                                 .foregroundColor(Theme.textSecondary)
                         } else {
                             HStack(spacing: 8) {
                                 ProgressView().tint(Theme.accent).scaleEffect(0.8)
-                                Text("Initializing voice…")
+                                Text("声の準備をしています…")
                                     .font(.subheadline)
                                     .foregroundColor(Theme.textSecondary)
                             }

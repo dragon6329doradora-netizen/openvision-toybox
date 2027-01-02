@@ -56,9 +56,9 @@ final class DocumentStore {
         case unreadable, empty, embeddingUnavailable
         var errorDescription: String? {
             switch self {
-            case .unreadable: return "Couldn't read that file"
-            case .empty: return "No text found in the document"
-            case .embeddingUnavailable: return "On-device embedding model unavailable"
+            case .unreadable: return "ファイルを読めませんでした"
+            case .empty: return "資料に文字が見つかりませんでした"
+            case .embeddingUnavailable: return "資料を調べる機能が、このiPhoneでは使えません"
             }
         }
     }

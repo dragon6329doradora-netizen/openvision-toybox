@@ -103,7 +103,7 @@ extension AppleFoundationService: AIBackend {
     func completeText(system: String, prompt: String) async throws -> String? {
         if let reason = availabilityMessage { throw AppleFMError.unavailable(reason) }
         guard let text = await generate(system: system, user: prompt) else {
-            throw AppleFMError.unavailable("Apple Intelligence couldn't answer. It only runs while the app is open.")
+            throw AppleFMError.unavailable("Apple Intelligenceが答えられませんでした。アプリを開いている間だけ使えます。")
         }
         return text
     }

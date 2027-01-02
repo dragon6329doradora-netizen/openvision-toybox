@@ -28,7 +28,7 @@ struct OpenClawSettingsView: View {
             // Connection Settings
             Section {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Gateway URL")
+                    Text("接続先のURL")
                         .font(.caption)
                         .foregroundColor(.secondary)
                     TextField("wss://openclaw.example.com", text: $gatewayURL)
@@ -39,17 +39,17 @@ struct OpenClawSettingsView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Auth Token")
+                    Text("認証トークン")
                         .font(.caption)
                         .foregroundColor(.secondary)
-                    SecureField("Your authentication token", text: $authToken)
+                    SecureField("認証トークンを入れる", text: $authToken)
                         .autocapitalization(.none)
                         .autocorrectionDisabled()
                 }
             } header: {
-                Text("Connection")
+                Text("接続")
             } footer: {
-                Text("Enter your OpenClaw gateway WebSocket URL and authentication token.")
+                Text("OpenClawの接続先URLと認証トークンを入れてください。")
             }
 
             // Test Connection
@@ -62,9 +62,9 @@ struct OpenClawSettingsView: View {
                         if isTestingConnection {
                             ProgressView()
                                 .padding(.trailing, 8)
-                            Text("Testing...")
+                            Text("確認中…")
                         } else {
-                            Text("Test Connection")
+                            Text("つながるか試す")
                         }
                         Spacer()
                     }
@@ -77,7 +77,7 @@ struct OpenClawSettingsView: View {
                         case .success:
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundColor(.green)
-                            Text("Connection successful!")
+                            Text("つながりました")
                                 .foregroundColor(.green)
                         case .failure(let message):
                             Image(systemName: "xmark.circle.fill")
@@ -94,7 +94,7 @@ struct OpenClawSettingsView: View {
             Section {
                 Link(destination: URL(string: "https://github.com/openclaw/openclaw")!) {
                     HStack {
-                        Text("Get OpenClaw")
+                        Text("OpenClawのページを開く（英語）")
                         Spacer()
                         Image(systemName: "arrow.up.right.square")
                             .foregroundColor(.secondary)
@@ -103,16 +103,16 @@ struct OpenClawSettingsView: View {
 
                 Link(destination: URL(string: "https://openclaw.ai/docs/setup")!) {
                     HStack {
-                        Text("Setup Guide")
+                        Text("準備の説明（英語）")
                         Spacer()
                         Image(systemName: "arrow.up.right.square")
                             .foregroundColor(.secondary)
                     }
                 }
             } header: {
-                Text("Help")
+                Text("ヘルプ")
             } footer: {
-                Text("OpenClaw runs on your local machine or cloud server. It provides 56+ tools for task automation.")
+                Text("OpenClawは、自分のパソコンなどで動かすAIです。使う人だけ設定してください。")
             }
         }
         .navigationTitle("OpenClaw")
@@ -126,7 +126,7 @@ struct OpenClawSettingsView: View {
         }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
+                Button("保存") {
                     saveSettings()
                     dismiss()
                 }

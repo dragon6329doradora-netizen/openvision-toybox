@@ -20,7 +20,7 @@ struct GrokSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Connect With", selection: $authMode) {
+                Picker("つなぎ方", selection: $authMode) {
                     ForEach(GrokAuthMode.allCases) { mode in
                         ConnectMethodRow(title: mode.displayName, summary: mode.summary, icon: mode.icon).tag(mode)
                     }
@@ -28,7 +28,7 @@ struct GrokSettingsView: View {
                 .pickerStyle(.inline)
                 .labelsHidden()
             } header: {
-                Text("Connect With")
+                Text("つなぎ方")
             }
 
             switch authMode {
@@ -38,31 +38,31 @@ struct GrokSettingsView: View {
 
             Section {
                 if models.isEmpty {
-                    TextField("Model", text: $model)
+                    TextField("モデル（AIの種類）", text: $model)
                         .autocapitalization(.none)
                         .autocorrectionDisabled()
                 } else {
-                    Picker("Model", selection: $model) {
+                    Picker("モデル（AIの種類）", selection: $model) {
                         ForEach(modelChoices, id: \.self) { Text($0).tag($0) }
                     }
                 }
             } header: {
-                Text("Model")
+                Text("モデル（AIの種類）")
             } footer: {
-                Text("Non-reasoning models answer fastest, which matters for voice.")
+                Text("「non-reasoning」と付くモデルは返事が早く、会話に向いています。")
             }
 
             if authMode == .apiKey {
                 Section {
                     Link(destination: URL(string: "https://console.x.ai")!) {
                         HStack {
-                            Text("Get API Key")
+                            Text("APIキーを取るページを開く")
                             Spacer()
                             Image(systemName: "arrow.up.right.square").foregroundColor(.secondary)
                         }
                     }
                 } header: {
-                    Text("Help")
+                    Text("ヘルプ")
                 }
             }
         }
@@ -73,7 +73,7 @@ struct GrokSettingsView: View {
         .onDisappear { saveSettings() }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { saveSettings(); dismiss() }
+                Button("保存") { saveSettings(); dismiss() }
             }
         }
     }
@@ -83,7 +83,7 @@ struct GrokSettingsView: View {
     private var apiKeySection: some View {
         Section {
             VStack(alignment: .leading, spacing: 4) {
-                Text("API Key")
+                Text("APIキー")
                     .font(.caption)
                     .foregroundColor(.secondary)
                 SecureField("xai-…", text: $apiKey)
@@ -92,17 +92,17 @@ struct GrokSettingsView: View {
                     .onSubmit { Task { await loadModels() } }
             }
         } header: {
-            Text("Authentication")
+            Text("ログイン情報")
         } footer: {
             if apiKey.isEmpty {
-                Label("Required for Grok mode", systemImage: "exclamationmark.triangle.fill")
+                Label("Grokを使うには必要です", systemImage: "exclamationmark.triangle.fill")
                     .foregroundColor(.orange).font(.caption)
             } else if let errorMessage {
                 // The key is saved but xAI rejected it (or couldn't be reached).
                 Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
                     .foregroundColor(.orange).font(.caption)
             } else {
-                Label("API key configured", systemImage: "checkmark.circle.fill")
+                Label("APIキーは設定済みです", systemImage: "checkmark.circle.fill")
                     .foregroundColor(.green).font(.caption)
             }
         }
@@ -112,9 +112,9 @@ struct GrokSettingsView: View {
     private var accountSection: some View {
         Section {
             if isSignedIn {
-                Label("Signed in to SuperGrok", systemImage: "checkmark.circle.fill")
+                Label("SuperGrokにサインイン済み", systemImage: "checkmark.circle.fill")
                     .foregroundColor(.green)
-                Button("Sign Out", role: .destructive) {
+                Button("サインアウト", role: .destructive) {
                     OAuthTokenStore.shared.signOut(GrokService.provider)
                     isSignedIn = false
                     models = []
@@ -124,7 +124,7 @@ struct GrokSettingsView: View {
                     Task { await signIn() }
                 } label: {
                     HStack {
-                        Text("Sign in with SuperGrok")
+                        Text("SuperGrokでサインイン")
                         Spacer()
                         if isSigningIn { ProgressView() }
                     }
@@ -132,13 +132,13 @@ struct GrokSettingsView: View {
                 .disabled(isSigningIn)
             }
         } header: {
-            Text("Account")
+            Text("アカウント")
         } footer: {
             if let errorMessage {
                 Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
                     .foregroundColor(.orange).font(.caption)
             } else {
-                Text("Signs in the same way as the Grok CLI, then uses xAI's public API with your plan.")
+                Text("Grokの公式ツールと同じ方法でサインインし、契約中のプランで使います。")
             }
         }
     }

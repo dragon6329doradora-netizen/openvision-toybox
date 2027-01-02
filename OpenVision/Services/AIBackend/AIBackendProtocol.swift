@@ -104,12 +104,12 @@ enum AIConnectionState: Equatable, CustomStringConvertible {
 
     var description: String {
         switch self {
-        case .disconnected: return "Disconnected"
-        case .connecting: return "Connecting..."
-        case .connected: return "Connected"
-        case .reconnecting(let n): return "Reconnecting (attempt \(n))..."
-        case .suspended: return "Suspended"
-        case .failed(let msg): return "Failed: \(msg)"
+        case .disconnected: return "未接続"
+        case .connecting: return "接続中…"
+        case .connected: return "接続済み"
+        case .reconnecting(let n): return "つなぎ直しています（\(n)回目）…"
+        case .suspended: return "一時停止中"
+        case .failed(let msg): return "失敗：\(msg)"
         }
     }
 
@@ -135,12 +135,12 @@ enum AIBackendError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notConfigured: return "AI backend not configured"
-        case .notConnected: return "Not connected to AI backend"
-        case .connectionFailed: return "Failed to connect to AI backend"
-        case .connectionTimeout: return "Connection timed out"
-        case .invalidResponse: return "Invalid response from AI backend"
-        case .requestFailed(let msg): return "Request failed: \(msg)"
+        case .notConfigured: return "使うAIが設定されていません"
+        case .notConnected: return "AIにつながっていません"
+        case .connectionFailed: return "AIにつながりませんでした"
+        case .connectionTimeout: return "接続に時間がかかりすぎました"
+        case .invalidResponse: return "AIの返事を読み取れませんでした"
+        case .requestFailed(let msg): return "送れませんでした：\(msg)"
         }
     }
 }

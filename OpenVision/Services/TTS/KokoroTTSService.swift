@@ -396,10 +396,10 @@ final class KokoroTTSService: ObservableObject {
         case modelMissing, badURL, badVoice(String), download(Int)
         var errorDescription: String? {
             switch self {
-            case .modelMissing: return "Kokoro model isn't downloaded yet."
-            case .badURL: return "Invalid download URL."
-            case .badVoice(let v): return "Couldn't load voice \(v)."
-            case .download(let c): return "Download failed (HTTP \(c))."
+            case .modelMissing: return "Kokoroがまだダウンロードされていません。"
+            case .badURL: return "ダウンロード先が正しくありません。"
+            case .badVoice(let v): return "声（\(v)）を読み込めませんでした。"
+            case .download(let c): return "ダウンロードできませんでした（HTTP \(c)）。"
             }
         }
     }

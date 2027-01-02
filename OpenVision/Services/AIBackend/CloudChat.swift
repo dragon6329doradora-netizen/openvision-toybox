@@ -188,7 +188,7 @@ enum CloudChatError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .noResponse(let label): return "No response from \(label)."
+        case .noResponse(let label): return "\(label)から返事がありませんでした。"
         case .emptyReply(let label): return "\(label) returned an empty reply."
         case .api(let label, let detail): return "\(label) error: \(detail)"
         }

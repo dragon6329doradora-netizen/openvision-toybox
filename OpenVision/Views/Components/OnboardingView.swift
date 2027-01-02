@@ -50,7 +50,7 @@ struct OnboardingView: View {
                 // Navigation buttons
                 HStack {
                     if currentPage > 0 {
-                        Button("Back") {
+                        Button("戻る") {
                             withAnimation {
                                 currentPage -= 1
                             }
@@ -67,7 +67,7 @@ struct OnboardingView: View {
                             }
                         } label: {
                             HStack {
-                                Text("Next")
+                                Text("次へ")
                                 Image(systemName: "arrow.right")
                             }
                             .foregroundColor(.white)
@@ -145,7 +145,7 @@ private struct WelcomePage: View {
                     .font(.system(size: 42, weight: .bold))
                     .foregroundColor(.white)
 
-                Text("Your glasses. Your AI. Your rules.")
+                Text("メガネから、自分のAIを使う")
                     .font(.title3)
                     .foregroundColor(.white.opacity(0.7))
             }
@@ -170,7 +170,7 @@ private struct FeaturesPage: View {
         VStack(spacing: 32) {
             Spacer()
 
-            Text("Powerful Features")
+            Text("できること")
                 .font(.title)
                 .fontWeight(.bold)
                 .foregroundColor(.white)
@@ -179,29 +179,29 @@ private struct FeaturesPage: View {
                 FeatureRow(
                     icon: "mic.fill",
                     color: .blue,
-                    title: "Voice Control",
-                    description: "Say \"Ok Vision\" to activate. Hands-free interaction."
+                    title: "声と読み上げ",
+                    description: "「OKビジョン」と呼ぶと、AIと話せます"
                 )
 
                 FeatureRow(
                     icon: "camera.fill",
                     color: .purple,
-                    title: "Smart Vision",
-                    description: "AI sees what you see through your glasses."
+                    title: "見ているものを質問",
+                    description: "メガネで写真を撮って、AIに聞けます"
                 )
 
                 FeatureRow(
                     icon: "bolt.fill",
                     color: .orange,
-                    title: "56+ Tools",
-                    description: "From web search to smart home control."
+                    title: "録音して文字に",
+                    description: "音声・文字・要約を残せます"
                 )
 
                 FeatureRow(
                     icon: "lock.shield.fill",
                     color: .green,
-                    title: "Privacy First",
-                    description: "Wake word means you control when AI listens."
+                    title: "呼ぶまで送らない",
+                    description: "呼び出すまで、話した内容はAIに送りません"
                 )
             }
             .padding(.horizontal, 24)
@@ -264,7 +264,7 @@ private struct SetupPage: View {
         VStack(spacing: 32) {
             Spacer()
 
-            Text("Quick Setup")
+            Text("はじめにすること")
                 .font(.title)
                 .fontWeight(.bold)
                 .foregroundColor(.white)
@@ -272,26 +272,26 @@ private struct SetupPage: View {
             VStack(spacing: 20) {
                 SetupStep(
                     number: 1,
-                    title: "Choose AI Backend",
-                    description: "OpenClaw for tools & tasks, or Gemini Live for conversation"
+                    title: "ChatGPTにサインイン",
+                    description: "設定 → 使うAI → OpenAI（ChatGPT）の設定"
                 )
 
                 SetupStep(
                     number: 2,
-                    title: "Add Credentials",
-                    description: "Enter your gateway URL or API key in Settings"
+                    title: "呼び方とボタンを決める",
+                    description: "設定の「よく使う設定」で選べます"
                 )
 
                 SetupStep(
                     number: 3,
-                    title: "Connect Glasses",
-                    description: "Register your Meta Ray-Bans (or use iPhone camera)"
+                    title: "メガネをつなぐ",
+                    description: "メガネが届いてからで大丈夫です"
                 )
 
                 SetupStep(
                     number: 4,
-                    title: "Start Talking",
-                    description: "Say \"Ok Vision\" and ask anything"
+                    title: "話しかける",
+                    description: "「OKビジョン」と呼んで質問します"
                 )
             }
             .padding(.horizontal, 24)
@@ -381,12 +381,12 @@ private struct GetStartedPage: View {
                     .foregroundColor(.white)
             }
 
-            Text("You're All Set!")
+            Text("準備できました")
                 .font(.title)
                 .fontWeight(.bold)
                 .foregroundColor(.white)
 
-            Text("Configure your AI backend in Settings and start your first conversation.")
+            Text("まず「設定」を開いて、使うAIにサインインしてください。")
                 .font(.body)
                 .foregroundColor(.white.opacity(0.7))
                 .multilineTextAlignment(.center)
@@ -400,7 +400,7 @@ private struct GetStartedPage: View {
                     hasCompletedOnboarding = true
                 }
             } label: {
-                Text("Get Started")
+                Text("はじめる")
                     .font(.headline)
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)

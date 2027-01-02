@@ -118,8 +118,8 @@ final class OpenAIService: ObservableObject {
         case notConfigured, badURL
         var errorDescription: String? {
             switch self {
-            case .notConfigured: return "OpenAI isn't configured. Add an API key or sign in to ChatGPT in Settings → OpenAI."
-            case .badURL: return "The OpenAI base URL is invalid."
+            case .notConfigured: return "OpenAIが設定されていません。設定の「OpenAI（ChatGPT）の設定」でサインインしてください。"
+            case .badURL: return "OpenAIの接続先URLが正しくありません。"
             }
         }
     }

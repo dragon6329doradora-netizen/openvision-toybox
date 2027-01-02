@@ -27,8 +27,8 @@ struct ConversationListView: View {
                     conversationList
                 }
             }
-            .navigationTitle("History")
-            .searchable(text: $searchText, prompt: "Search conversations")
+            .navigationTitle("履歴")
+            .searchable(text: $searchText, prompt: "会話を探す")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
@@ -53,10 +53,10 @@ struct ConversationListView: View {
                 .font(.system(size: 60))
                 .foregroundColor(.secondary)
 
-            Text("No conversations yet")
+            Text("まだ会話がありません")
                 .font(.headline)
 
-            Text("Start a conversation with the AI assistant to see your history here.")
+            Text("AIと話すと、ここに残ります。")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -191,7 +191,7 @@ struct ConversationDetailView: View {
                     ConversationContext.shared.seed(from: conversation)
                     resumed = true
                 } label: {
-                    Label(resumed ? "Resumed" : "Continue", systemImage: resumed ? "checkmark.circle" : "arrow.right.circle")
+                    Label(resumed ? "続きから話せます" : "続きから話す", systemImage: resumed ? "checkmark.circle" : "arrow.right.circle")
                 }
                 .disabled(resumed)
             }

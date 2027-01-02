@@ -228,10 +228,10 @@ final class HermesService: ObservableObject {
 
         var errorDescription: String? {
             switch self {
-            case .notConfigured: return "Hermes isn't configured. Add your server and sign in, or an API key, in Settings → Hermes."
-            case .badURL: return "That isn't a server address. Enter one like hermes.example.com or 100.88.1.2:8642."
-            case .unauthorized: return "The server rejected the API key. Use the API_SERVER_KEY from your Hermes server."
-            case .notHermes: return "That address answered, but it isn't a Hermes API server."
+            case .notConfigured: return "Hermesが設定されていません。設定の「Hermesの設定」でサーバーを入れてください。"
+            case .badURL: return "サーバーのアドレスが正しくありません。例：100.88.1.2:8642"
+            case .unauthorized: return "APIキーが違います。HermesサーバーのAPI_SERVER_KEYを入れてください。"
+            case .notHermes: return "そのアドレスは、Hermes APIのサーバーではありません。"
             case .server(let detail): return "Hermes: \(detail)"
             }
         }

@@ -26,10 +26,10 @@ struct MemoriesView: View {
                             .font(.largeTitle)
                             .foregroundColor(.secondary)
 
-                        Text("No memories yet")
+                        Text("まだ何もありません")
                             .font(.headline)
 
-                        Text("Add memories manually to give the AI context about you.")
+                        Text("自分のことを書いておくと、AIが覚えて答えます。")
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
@@ -62,18 +62,18 @@ struct MemoriesView: View {
                                 memoryToDelete = key
                                 showingDeleteConfirmation = true
                             } label: {
-                                Label("Delete", systemImage: "trash")
+                                Label("削除", systemImage: "trash")
                             }
                         }
                     }
                 } header: {
-                    Text("Stored Memories")
+                    Text("覚えていること")
                 } footer: {
-                    Text("\(settingsManager.settings.memories.count) memories")
+                    Text("\(settingsManager.settings.memories.count)件")
                 }
             }
         }
-        .navigationTitle("Memories")
+        .navigationTitle("AIに覚えてもらうこと")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -92,19 +92,19 @@ struct MemoriesView: View {
             )
         }
         .confirmationDialog(
-            "Delete Memory",
+            "これを削除",
             isPresented: $showingDeleteConfirmation,
             titleVisibility: .visible
         ) {
-            Button("Delete", role: .destructive) {
+            Button("削除", role: .destructive) {
                 if let key = memoryToDelete {
                     settingsManager.deleteMemory(key: key)
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button("キャンセル", role: .cancel) {}
         } message: {
             if let key = memoryToDelete {
-                Text("Are you sure you want to delete '\(key)'?")
+                Text("「\(key)」を削除しますか？")
             }
         }
     }
@@ -144,7 +144,7 @@ struct MemoryEditorView: View {
             Form {
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Key")
+                        Text("名前")
                             .font(.caption)
                             .foregroundColor(.secondary)
                         TextField("user_name", text: $key)
@@ -153,18 +153,18 @@ struct MemoryEditorView: View {
                             .disabled(!isNewMemory)
                     }
                 } header: {
-                    Text("Identifier")
+                    Text("見出し")
                 } footer: {
-                    Text("A short identifier (e.g., 'user_name', 'favorite_color')")
+                    Text("短い見出し（例：呼び名、好きな色）")
                 }
 
                 Section {
                     TextEditor(text: $value)
                         .frame(minHeight: 100)
                 } header: {
-                    Text("Value")
+                    Text("内容")
                 } footer: {
-                    Text("The information to remember")
+                    Text("覚えてもらう内容")
                 }
 
                 if !isNewMemory {
@@ -174,18 +174,18 @@ struct MemoryEditorView: View {
                         } label: {
                             HStack {
                                 Spacer()
-                                Label("Delete Memory", systemImage: "trash")
+                                Label("これを削除", systemImage: "trash")
                                 Spacer()
                             }
                         }
                     }
                 }
             }
-            .navigationTitle(isNewMemory ? "New Memory" : "Edit Memory")
+            .navigationTitle(isNewMemory ? "新しく追加" : "内容を直す")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button("保存") {
                         saveMemory()
                         dismiss()
                     }
@@ -193,7 +193,7 @@ struct MemoryEditorView: View {
                 }
 
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button("キャンセル") {
                         dismiss()
                     }
                 }
@@ -203,19 +203,19 @@ struct MemoryEditorView: View {
                 value = existingValue
             }
             .confirmationDialog(
-                "Delete Memory",
+                "これを削除",
                 isPresented: $showingDeleteConfirmation,
                 titleVisibility: .visible
             ) {
-                Button("Delete", role: .destructive) {
+                Button("削除", role: .destructive) {
                     if let existingKey {
                         settingsManager.deleteMemory(key: existingKey)
                     }
                     dismiss()
                 }
-                Button("Cancel", role: .cancel) {}
+                Button("キャンセル", role: .cancel) {}
             } message: {
-                Text("Are you sure you want to delete this memory?")
+                Text("この内容を削除しますか？")
             }
         }
     }

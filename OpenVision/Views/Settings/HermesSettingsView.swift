@@ -26,7 +26,7 @@ struct HermesSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Connect With", selection: $authMode) {
+                Picker("つなぎ方", selection: $authMode) {
                     ForEach(HermesAuthMode.allCases) { mode in
                         ConnectMethodRow(title: mode.displayName, summary: mode.summary, icon: mode.icon).tag(mode)
                     }
@@ -34,7 +34,7 @@ struct HermesSettingsView: View {
                 .pickerStyle(.inline)
                 .labelsHidden()
             } header: {
-                Text("Connect With")
+                Text("つなぎ方")
             }
 
             switch authMode {
@@ -45,22 +45,22 @@ struct HermesSettingsView: View {
             Section {
                 Link(destination: URL(string: "https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/api-server.md")!) {
                     HStack {
-                        Text("Hermes API Server Guide")
+                        Text("Hermes APIの説明（英語）")
                         Spacer()
                         Image(systemName: "arrow.up.right.square").foregroundColor(.secondary)
                     }
                 }
                 Link(destination: URL(string: "https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/web-dashboard.md")!) {
                     HStack {
-                        Text("Hermes Web UI Guide")
+                        Text("Hermesの画面の説明（英語）")
                         Spacer()
                         Image(systemName: "arrow.up.right.square").foregroundColor(.secondary)
                     }
                 }
             } header: {
-                Text("Help")
+                Text("ヘルプ")
             } footer: {
-                Text("Hermes answers with its own tools, memory and skills; replies are spoken briefly.")
+                Text("自分のHermesが、持っている機能や記憶を使って答えます。")
             }
         }
         .navigationTitle("Hermes")
@@ -68,7 +68,7 @@ struct HermesSettingsView: View {
         .onDisappear { saveSettings() }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { saveSettings(); dismiss() }
+                Button("保存") { saveSettings(); dismiss() }
             }
         }
     }
@@ -84,14 +84,14 @@ struct HermesSettingsView: View {
                 .keyboardType(.URL)
                 .onChange(of: serverURL) { _, _ in testState = .idle }
         } header: {
-            Text("Server")
+            Text("サーバー")
         } footer: {
             if HermesService.isUnencryptedRemote(serverURL) {
-                Label("This address isn't encrypted. Your API key would cross the internet in plain text, and it gives access to Hermes' tools, including the terminal. Use https or a Tailscale address.",
+                Label("このアドレスは暗号化されていません。APIキーが他人に読まれるおそれがあります。httpsかTailscaleのアドレスを使ってください。",
                       systemImage: "exclamationmark.triangle.fill")
                     .foregroundColor(.orange).font(.caption)
             } else {
-                Text("Your Hermes API server. Add /p/<profile> for a named profile.")
+                Text("Hermes APIサーバーのアドレスです。")
             }
         }
 
@@ -101,9 +101,9 @@ struct HermesSettingsView: View {
                 .autocorrectionDisabled()
                 .onChange(of: apiKey) { _, _ in testState = .idle }
         } header: {
-            Text("API Key")
+            Text("APIキー")
         } footer: {
-            Text("The API_SERVER_KEY from your server's ~/.hermes/.env.")
+            Text("サーバーの ~/.hermes/.env にある API_SERVER_KEY です。")
         }
 
         Section {
@@ -111,7 +111,7 @@ struct HermesSettingsView: View {
                 Task { await testConnection() }
             } label: {
                 HStack {
-                    Text("Test Connection")
+                    Text("つながるか試す")
                     Spacer()
                     if testState == .testing { ProgressView() }
                 }
@@ -120,7 +120,7 @@ struct HermesSettingsView: View {
         } footer: {
             switch testState {
             case .ok(let model):
-                Label("Connected to \(model)", systemImage: "checkmark.circle.fill")
+                Label("\(model)につながりました", systemImage: "checkmark.circle.fill")
                     .foregroundColor(.green).font(.caption)
             case .failed(let message):
                 Label(message, systemImage: "exclamationmark.triangle.fill")
@@ -143,28 +143,28 @@ struct HermesSettingsView: View {
                 .keyboardType(.URL)
                 .disabled(isSignedIn)
         } header: {
-            Text("Web UI Address")
+            Text("Hermesの画面のアドレス")
         } footer: {
             if HermesService.isUnencryptedRemote(dashboardURL) {
-                Label("This address isn't encrypted, so signing in is turned off. Use https or a Tailscale address: Hermes' web UI login is meant for a trusted network or VPN.",
+                Label("このアドレスは暗号化されていないので、サインインできません。httpsかTailscaleのアドレスを使ってください。",
                       systemImage: "exclamationmark.triangle.fill")
                     .foregroundColor(.orange).font(.caption)
             } else {
-                Text("The address of your Hermes web UI (hermes dashboard). Sign out to change it.")
+                Text("Hermesの画面（hermes dashboard）のアドレスです。変えるときは、先にサインアウトします。")
             }
         }
 
         Section {
             if isSignedIn {
-                Label("Signed in to Hermes", systemImage: "checkmark.circle.fill")
+                Label("Hermesにサインイン済み", systemImage: "checkmark.circle.fill")
                     .foregroundColor(.green)
-                Button("Sign Out", role: .destructive) { signOut() }
+                Button("サインアウト", role: .destructive) { signOut() }
             } else {
                 Button {
                     Task { await signIn() }
                 } label: {
                     HStack {
-                        Text("Sign in to Hermes")
+                        Text("Hermesにサインイン")
                         Spacer()
                         if isSigningIn { ProgressView() }
                     }
@@ -172,13 +172,13 @@ struct HermesSettingsView: View {
                 .disabled(isSigningIn || HermesDashboard.base(from: dashboardURL) == nil)
             }
         } header: {
-            Text("Account")
+            Text("アカウント")
         } footer: {
             if let signInError {
                 Label(signInError, systemImage: "exclamationmark.triangle.fill")
                     .foregroundColor(.orange).font(.caption)
             } else {
-                Text("You sign in on your Hermes login page with its username and password; OpenVision only keeps the tokens Hermes issues, in the Keychain. Approvals Hermes asks for are read out, and you answer yes or no. Requests for passwords or secrets are always declined.")
+                Text("Hermesのログイン画面で、名前とパスワードを入れます。このアプリはパスワードを保存しません。Hermesが確認を求めたときは読み上げるので、「はい」か「いいえ」で答えます。")
             }
         }
     }

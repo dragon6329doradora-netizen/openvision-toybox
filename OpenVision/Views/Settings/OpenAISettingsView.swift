@@ -22,7 +22,7 @@ struct OpenAISettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Connect With", selection: $authMode) {
+                Picker("つなぎ方", selection: $authMode) {
                     ForEach(OpenAIAuthMode.allCases) { mode in
                         ConnectMethodRow(title: mode.displayName, summary: mode.summary, icon: mode.icon).tag(mode)
                     }
@@ -30,7 +30,7 @@ struct OpenAISettingsView: View {
                 .pickerStyle(.inline)
                 .labelsHidden()
             } header: {
-                Text("Connect With")
+                Text("つなぎ方")
             }
 
             switch authMode {
@@ -52,7 +52,7 @@ struct OpenAISettingsView: View {
         .onDisappear { saveSettings() }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { saveSettings(); dismiss() }
+                Button("保存") { saveSettings(); dismiss() }
             }
         }
     }
@@ -64,7 +64,7 @@ struct OpenAISettingsView: View {
         // API Key
         Section {
             VStack(alignment: .leading, spacing: 4) {
-                Text("API Key")
+                Text("APIキー")
                     .font(.caption)
                     .foregroundColor(.secondary)
                 SecureField("sk-…", text: $apiKey)
@@ -72,53 +72,53 @@ struct OpenAISettingsView: View {
                     .autocorrectionDisabled()
             }
         } header: {
-            Text("Authentication")
+            Text("ログイン情報")
         } footer: {
             if apiKey.isEmpty {
-                Label("Required for OpenAI mode", systemImage: "exclamationmark.triangle.fill")
+                Label("APIキーで使うには必要です", systemImage: "exclamationmark.triangle.fill")
                     .foregroundColor(.orange).font(.caption)
             } else {
-                Label("API key configured", systemImage: "checkmark.circle.fill")
+                Label("APIキーは設定済みです", systemImage: "checkmark.circle.fill")
                     .foregroundColor(.green).font(.caption)
             }
         }
 
         // Model
         Section {
-            TextField("Model", text: $model)
+            TextField("モデル（AIの種類）", text: $model)
                 .autocapitalization(.none)
                 .autocorrectionDisabled()
         } header: {
-            Text("Model")
+            Text("モデル（AIの種類）")
         } footer: {
-            Text("e.g. gpt-4o-mini (cheap, supports vision), gpt-4o, or any model your endpoint serves.")
+            Text("例：gpt-4o-mini（安くて写真も使えます）、gpt-4o など")
         }
 
         // Endpoint (for OpenAI-compatible servers)
         Section {
-            TextField("Base URL", text: $baseURL)
+            TextField("接続先のURL", text: $baseURL)
                 .autocapitalization(.none)
                 .autocorrectionDisabled()
                 .keyboardType(.URL)
         } header: {
-            Text("Endpoint")
+            Text("接続先")
         } footer: {
-            Text("Default is OpenAI. Point this at any OpenAI-compatible API (OpenRouter, a local server, etc.). No trailing slash.")
+            Text("普段は変えなくて大丈夫です。OpenAIと同じ形式の別のサービスを使うときだけ変えます（最後の / は不要）。")
         }
 
         // Help
         Section {
             Link(destination: URL(string: "https://platform.openai.com/api-keys")!) {
                 HStack {
-                    Text("Get API Key")
+                    Text("APIキーを取るページを開く")
                     Spacer()
                     Image(systemName: "arrow.up.right.square").foregroundColor(.secondary)
                 }
             }
         } header: {
-            Text("Help")
+            Text("ヘルプ")
         } footer: {
-            Text("OpenAI is a cloud backend for text and vision (photos). Useful for verifying the cloud command + camera path.")
+            Text("文字の会話と写真の質問に使えます。APIキーで使うと、使った分の料金がかかります。")
         }
     }
 
@@ -128,9 +128,9 @@ struct OpenAISettingsView: View {
     private var subscriptionSections: some View {
         Section {
             if isSignedIn {
-                Label("Signed in to ChatGPT", systemImage: "checkmark.circle.fill")
+                Label("ChatGPTにサインイン済み", systemImage: "checkmark.circle.fill")
                     .foregroundColor(.green)
-                Button("Sign Out", role: .destructive) {
+                Button("サインアウト", role: .destructive) {
                     OAuthTokenStore.shared.signOut(ChatGPTSubscription.provider)
                     isSignedIn = false
                     subscriptionModels = []
@@ -148,32 +148,32 @@ struct OpenAISettingsView: View {
                 .disabled(isSigningIn)
             }
         } header: {
-            Text("Account")
+            Text("アカウント")
         } footer: {
             if let subscriptionError {
                 Label(subscriptionError, systemImage: "exclamationmark.triangle.fill")
                     .foregroundColor(.orange).font(.caption)
             } else {
-                Text("Signs in the same way as the Codex CLI. This isn't an official OpenAI API, so it can change or stop working.")
+                Text("契約中のChatGPTで使うので、追加の料金はかかりません。公式のAPIではないため、急に使えなくなることがあります。")
             }
         }
 
         Section {
             if subscriptionModels.isEmpty {
-                TextField("Model", text: $subscriptionModel)
+                TextField("モデル（AIの種類）", text: $subscriptionModel)
                     .autocapitalization(.none)
                     .autocorrectionDisabled()
             } else {
-                Picker("Model", selection: $subscriptionModel) {
+                Picker("モデル（AIの種類）", selection: $subscriptionModel) {
                     ForEach(modelChoices) { model in
                         Text(model.displayName).tag(model.slug)
                     }
                 }
             }
         } header: {
-            Text("Model")
+            Text("モデル（AIの種類）")
         } footer: {
-            Text("Models available on your plan. Smaller models answer faster, which matters for voice.")
+            Text("契約中のプランで使えるモデルです。小さいモデルほど返事が早く、会話に向いています。")
         }
     }
 

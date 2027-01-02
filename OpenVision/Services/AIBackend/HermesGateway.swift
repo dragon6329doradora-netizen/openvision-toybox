@@ -88,13 +88,13 @@ enum HermesGatewayError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .notSignedIn: return "Sign in to your Hermes web UI in Settings → Hermes."
-        case .connectFailed(let detail): return "Couldn't connect to Hermes: \(detail)"
-        case .rpc(_, let message): return "Hermes error: \(message)"
-        case .turnFailed(let message): return "Hermes couldn't answer: \(message)"
-        case .disconnected: return "The connection to Hermes dropped. Try again."
-        case .timedOut: return "Hermes took too long to answer."
-        case .busy: return "Hermes is still working on your last request."
+        case .notSignedIn: return "設定の「Hermesの設定」でサインインしてください。"
+        case .connectFailed(let detail): return "Hermesにつながりませんでした：\(detail)"
+        case .rpc(_, let message): return "Hermesのエラー：\(message)"
+        case .turnFailed(let message): return "Hermesが答えられませんでした：\(message)"
+        case .disconnected: return "Hermesとの接続が切れました。もう一度試してください。"
+        case .timedOut: return "Hermesの返事に時間がかかりすぎました。"
+        case .busy: return "Hermesは前のお願いを処理中です。"
         }
     }
 }
@@ -330,24 +330,24 @@ final class HermesGatewayClient {
         }
         let firstWord = spoken.split(separator: " ").first.map(String.init) ?? spoken
         guard let match = Self.matchSlashCommand(spoken, canon: commandCanon ?? [:]) else {
-            return "Hermes has no command called \(firstWord)."
+            return "Hermesに「\(firstWord)」という命令はありません。"
         }
         NSLog("[HermesGW] slash %@ (argument: %@)", match.command, match.argument.isEmpty ? "-" : "yes")
 
         if match.command == "/new" {
             guard await startNewConversation() else {
-                return "A new chat reset is already in progress."
+                return "新しい会話の準備中です。"
             }
-            return "Started a new chat."
+            return "新しい会話を始めました。"
         }
 
         if Self.confirmedCommands.contains(match.command) {
             // These change or throw away state (or approvals): one misheard utterance mustn't.
             let spokenName = match.command.dropFirst()
-            guard let askUser else { return "Run /\(spokenName) from Hermes itself." }
+            guard let askUser else { return "「\(spokenName)」はHermesの画面で実行してください。" }
             let reply = await askUser("Run \(spokenName) on Hermes? Say yes or no.")
             guard isCurrent(generation) else { throw CancellationError() }
-            guard Self.isYes(reply) else { return "Okay, I didn't run \(spokenName)." }
+            guard Self.isYes(reply) else { return "「\(spokenName)」は実行しませんでした。" }
         }
 
         let session = try await ensureSession(generation: generation)
@@ -362,7 +362,7 @@ final class HermesGatewayClient {
                 argument = id
             } else if !models.isEmpty {
                 // Better to ask again than to switch to a model the user didn't name.
-                return "Hermes has no model like \(argument)."
+                return "Hermesに「\(argument)」というモデルはありません。"
             }
         }
         var command = argument.isEmpty ? match.command : "\(match.command) \(argument)"
@@ -766,7 +766,7 @@ final class HermesGatewayClient {
             let payload = params["payload"] as? [String: Any] ?? [:]
             if let runtimeId = params["session_id"] as? String, let title = payload["title"] as? String {
                 let question = ConversationManager.shared.currentConversation?.title
-                scheduleRename(runtimeId, hermesTitle: title, fallback: question == "New Conversation" ? nil : question)
+                scheduleRename(runtimeId, hermesTitle: title, fallback: question == "新しい会話" ? nil : question)
             }
         case "request.cancel":
             // Hermes withdrew a request (timed out, interrupted, answered elsewhere): stop asking.

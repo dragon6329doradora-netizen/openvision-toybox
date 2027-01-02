@@ -41,9 +41,9 @@ struct AIBackendSettingsView: View {
                     }
                 }
             } header: {
-                Text("Choose Your AI")
+                Text("使うAIを選ぶ")
             } footer: {
-                Text("OpenClaw offers more tools and privacy. Gemini Live has lower latency.")
+                Text("普段はOpenAI（ChatGPTでサインイン）がおすすめです。映像を見せながら話すならGemini Liveを使います。")
             }
 
             // Backend Configuration Links
@@ -52,7 +52,7 @@ struct AIBackendSettingsView: View {
                     OpenClawSettingsView()
                 } label: {
                     HStack {
-                        Label("OpenClaw Settings", systemImage: "terminal")
+                        Label("OpenClawの設定", systemImage: "terminal")
                         Spacer()
                         configurationBadge(configured: settingsManager.settings.isOpenClawConfigured)
                     }
@@ -62,7 +62,7 @@ struct AIBackendSettingsView: View {
                     GeminiSettingsView()
                 } label: {
                     HStack {
-                        Label("Gemini Settings", systemImage: "waveform")
+                        Label("Geminiの設定", systemImage: "waveform")
                         Spacer()
                         configurationBadge(configured: settingsManager.settings.isGeminiConfigured)
                     }
@@ -72,7 +72,7 @@ struct AIBackendSettingsView: View {
                     OpenAISettingsView()
                 } label: {
                     HStack {
-                        Label("OpenAI Settings", systemImage: "sparkles")
+                        Label("OpenAI（ChatGPT）の設定", systemImage: "sparkles")
                         Spacer()
                         configurationBadge(configured: settingsManager.settings.isOpenAIConfigured)
                     }
@@ -82,7 +82,7 @@ struct AIBackendSettingsView: View {
                     GrokSettingsView()
                 } label: {
                     HStack {
-                        Label("Grok Settings", systemImage: "bolt")
+                        Label("Grokの設定", systemImage: "bolt")
                         Spacer()
                         configurationBadge(configured: settingsManager.settings.isGrokConfigured)
                     }
@@ -92,7 +92,7 @@ struct AIBackendSettingsView: View {
                     HermesSettingsView()
                 } label: {
                     HStack {
-                        Label("Hermes Settings", systemImage: "server.rack")
+                        Label("Hermesの設定", systemImage: "server.rack")
                         Spacer()
                         configurationBadge(configured: settingsManager.settings.isHermesConfigured)
                     }
@@ -112,16 +112,16 @@ struct AIBackendSettingsView: View {
                     GemmaSettingsView()
                 } label: {
                     HStack {
-                        Label("Local Models", systemImage: "cpu")
+                        Label("iPhoneの中で動くAI", systemImage: "cpu")
                         Spacer()
                         configurationBadge(configured: settingsManager.settings.isLocalGemmaConfigured)
                     }
                 }
             } header: {
-                Text("Configuration")
+                Text("それぞれの設定")
             }
         }
-        .navigationTitle("AI Backend")
+        .navigationTitle("使うAI")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -131,7 +131,7 @@ struct AIBackendSettingsView: View {
     private func configurationBadge(configured: Bool) -> some View {
         if configured {
             HStack(spacing: 4) {
-                Text("Configured")
+                Text("設定済み")
                     .font(.caption)
                     .foregroundColor(.green)
                 Image(systemName: "checkmark.circle.fill")
@@ -140,7 +140,7 @@ struct AIBackendSettingsView: View {
             }
         } else {
             HStack(spacing: 4) {
-                Text("Not configured")
+                Text("未設定")
                     .font(.caption)
                     .foregroundColor(.orange)
                 Image(systemName: "exclamationmark.circle.fill")

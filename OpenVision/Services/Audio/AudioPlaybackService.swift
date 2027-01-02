@@ -195,7 +195,7 @@ enum AudioPlaybackError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .setupFailed: return "Failed to setup audio playback"
+        case .setupFailed: return "音を鳴らす準備ができませんでした"
         }
     }
 }
